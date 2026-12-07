@@ -143,6 +143,8 @@
   .pop b{display:block;margin-bottom:2px}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:calc(100vw - 32px)}
   .attr{font-size:13px;color:var(--muted);margin:28px 0 0}
+  .trail{margin:8px 0 0;padding-left:1.4em;font-size:14px;color:var(--text)}
+  .trail li{padding:2px 0}
   @media(max-width:760px){
     .box{padding:16px}
     .node .card{margin:0 3px;padding:8px 2px;text-align:center;border-radius:12px}
@@ -182,16 +184,16 @@
   <div class="top">
     <span class="brand">Daily Move</span>
     <nav class="where" aria-label="Pages"><a href="index.html">Last run</a><a href="record.html" aria-current="page">Full record</a></nav>
-    <span class="live" style="animation:none">As of 7 Dec, 23:07 UTC</span>
+    <span class="live" style="animation:none">As of 7 Dec, 23:39 UTC</span>
   </div>
 
   <section class="box answer">
     <div class="meter up">
-      <b class="num" aria-label="19%">▲ 19%</b><span>better than a plain guess<button class="q" aria-label="How the score works" data-help="skill">?</button></span><small class="num">342 forecasts checked</small>
+      <b class="num" aria-label="6%">▲ 6%</b><span>better than a plain guess<button class="q" aria-label="How the score works" data-help="skill">?</button></span><small class="num">342 forecasts checked</small>
     </div>
     <div>
       <h1>Every forecast the agent has made, with the misses left in.</h1>
-      <p>Over 342 checked forecasts its percentages were 19% closer to what happened than a plain guess. Under its first rules it was 5% better than a plain guess over 214 forecasts; those stay on the record.</p>
+      <p>Over 342 checked forecasts its percentages were 6% closer to what happened than a plain guess. Under its first rules it was 1% worse than a plain guess over 214 forecasts; those stay on the record.</p>
       <div class="facts">
         <span class="fact"><b class="num">728</b> forecasts made</span>
         <span class="fact"><b class="num">556</b> checked</span>
@@ -206,9 +208,9 @@
       <div class="legend"><span><i></i>what it said</span><span><i class="h"></i>what happened</span></div><p class="tip"><span>Each forecast is written down once, before the outcome is known. Its words and its percentage are never changed; the outcome and its proof are added when it is checked.</span></p></div></section>
 
   <section class="part"><div class="box"><h2 class="h">The agent against a plain guess</h2>
-      <p class="small">Both were scored on the same 342 checked forecasts. The plain guess always states how often the thing usually happens and never looks at the pool. Error runs from 0 (always right) to 100 (always wrong): the shorter bar wins.</p>
-      <div class="cal"><div><div class="t"><span>The agent</span><span class="small">error <b class="num">23.3</b></span></div><div class="b h" style="width:81%"></div></div><div><div class="t"><span>The plain guess</span><span class="small">error <b class="num">28.8</b></span></div><div class="b" style="width:100%"></div></div></div>
-      <p class="small">The agent is ahead.</p></div></section>
+      <p class="small">A plain guess does not look at the pool. Here are three, scored on the same 342 checked forecasts as the agent. Error runs from 0 (always right) to 100 (always wrong): shorter is better. The agent's score is measured against the best of the three, and the last one is only known afterwards.</p>
+      <div class="cal"><div><div class="t"><span>The agent</span><span class="small">error <b class="num">23.3</b></span></div><div class="b h" style="width:81%"></div></div><div><div class="t"><span>Always saying 50%</span><span class="small">error <b class="num">25.0</b></span></div><div class="b" style="width:87%"></div></div><div><div class="t"><span>Always saying the usual rate for any pool</span><span class="small">error <b class="num">28.8</b></span></div><div class="b" style="width:100%"></div></div><div><div class="t"><span>Always saying how often these forecasts came true</span><span class="small">error <b class="num">24.7</b></span></div><div class="b" style="width:86%"></div></div></div>
+      <p class="small">The agent is ahead of all three.</p></div></section>
 
   <section class="part"><h2 class="h">How each pattern<button class="q" aria-label="What is a pattern?" data-help="pattern">?</button> is doing live</h2><ul class="res grid"><li><div class="hd"><b>volume at least 3 times the average of its previous hours</b><span class="tag hit">In use</span></div>
         <div class="s">Said about <span class="num">63%</span> · happened in <span class="num">62 of 88</span></div></li><li><div class="hd"><b>pool at most 2 days old, and at least $40,000 traded in the hour</b><span class="tag hit">In use</span></div>
@@ -228,7 +230,7 @@
 
   <section class="part"><h2 class="h">Has the record been changed?</h2><div class="box seal"><p><span class="tag hit">✓ Seals match</span> Every run seals the forecasts it adds with a fingerprint that depends on all the earlier ones. When this page was built, all 29 seals were recomputed from the record and matched (728 forecasts sealed).</p>
         <p class="small">Latest fingerprint: <code>eb576447eae4e6b72275a24761c000efea831f22b7ec67452959c1e5c22bd794</code></p>
-        <p class="small"><span class="tag open">Not on Solana yet</span> The agent has no wallet to pay the fee, so the fingerprint has not been written to the chain.</p>
+        <p class="small"><span class="tag open">Not on Solana yet</span> The fingerprint has not been written to the chain yet. The agent writes it at the end of a run, once its wallet holds the fee.</p>
         <p class="small">Sealing began on 6 Dec, 19:06 UTC; the forecasts made before that were sealed together then. The fingerprint is not yet published anywhere outside this agent's own computer, so this shows the record is consistent, not that nobody could have rewritten all of it. Forecasts written down before 13:00 UTC on 6 Dec have no saved run file.</p></div></section>
 
   <section class="part">
@@ -240,6 +242,7 @@
       <button class="chip" data-f="open" aria-pressed="false">Open <b class="num">172</b></button>
     </div>
     <p class="small">Showing the latest 200 of each kind. The counts above are of all of them.</p>
+    <p class="small">The whole record, to recompute the score yourself: <a href="https://daily-move.github.io/daily-move/forecasts.json" rel="noopener">every forecast</a> · <a href="https://daily-move.github.io/daily-move/chain.json" rel="noopener">the seals</a> · <a href="https://github.com/daily-move/daily-move/commits/gh-pages" rel="noopener">what these pages said, hour by hour</a>.</p>
     
     <ul class="res grid" id="rows"><li data-s="hit"><div class="hd"><b><a href="https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC" rel="noopener">ANSEM / SOL</a></b><span class="tag hit">✓ Happened</span></div>
       <div class="s">Said: 66% likely that this pool&#39;s volume in the hour from 2026-12-07 22:00 UTC is below half of its volume in the hour from 2026-12-07 19:00 UTC.</div>
@@ -2595,7 +2598,7 @@
 </main>
 <script>
   var HELP = {
-    skill: ["How the score works", "Each forecast is a percentage. The score measures how far those percentages were from what happened, and compares that with always saying the plain rate for any pool. Above zero is better than the plain guess, below zero is worse."],
+    skill: ["How the score works", "Each forecast is a percentage. The score measures how far those percentages were from what happened, and compares that with a plain guess: guessing without looking at the pool. Three plain guesses are tried (always 50%; the usual rate for any pool; how often these forecasts came true, which is only known afterwards) and the agent is measured against whichever did best. Above zero is better than that, below zero is worse."],
     cal: ["How to read this", "If the agent says 36% many times, it should happen about 36% of the time. The closer the two bars, the more its numbers can be trusted."],
     pattern: ["Pattern", "A rule the agent found in past data, such as: a pool that just had a volume spike usually calms down soon."],
     retired: ["Retired", "The agent stops making forecasts with that pattern and says so in public. It does not delete the misses."]

@@ -143,6 +143,8 @@
   .pop b{display:block;margin-bottom:2px}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:calc(100vw - 32px)}
   .attr{font-size:13px;color:var(--muted);margin:28px 0 0}
+  .trail{margin:8px 0 0;padding-left:1.4em;font-size:14px;color:var(--text)}
+  .trail li{padding:2px 0}
   @media(max-width:760px){
     .box{padding:16px}
     .node .card{margin:0 3px;padding:8px 2px;text-align:center;border-radius:12px}
@@ -168,11 +170,11 @@
 
   <section class="box answer">
     <div class="meter up">
-      <b class="num" aria-label="19%">▲ 19%</b><span>better than a plain guess<button class="q" aria-label="How the score works" data-help="skill">?</button></span><small class="num">342 forecasts checked</small>
+      <b class="num" aria-label="6%">▲ 6%</b><span>better than a plain guess<button class="q" aria-label="How the score works" data-help="skill">?</button></span><small class="num">342 forecasts checked</small>
     </div>
     <div>
       <h1>The agent checked 6 forecasts this hour: 2 happened, 4 did not.</h1>
-      <p>A post is drafted and waits for you. Nothing is posted on its own. Under its first rules it was 5% better than a plain guess over 214 forecasts; those stay on the record.</p>
+      <p>A post is drafted and waits for its owner to approve it. Nothing is posted on its own. Under its first rules it was 1% worse than a plain guess over 214 forecasts; those stay on the record.</p>
       <div class="facts">
         <span class="fact"><b class="num">728</b> forecasts made</span>
         <span class="fact"><b class="num">556</b> checked</span>
@@ -223,7 +225,7 @@
   <section class="box panel" id="p1" role="tabpanel" aria-labelledby="t1">
     <p class="kicker">Step 1 of 5 · Checked itself</p>
     <h2>6 forecasts came due. What it forecast happened in 2 and did not in 4.</h2>
-    <p class="lead">Over 342 checked forecasts its percentages were 19% closer to what happened than a plain guess.</p>
+    <p class="lead">Over 342 checked forecasts its percentages were 6% closer to what happened than a plain guess.</p>
       <div class="two"><div><h3>Was it honest about its confidence?<button class="q" aria-label="How to read this" data-help="cal">?</button></h3>
       <div class="cal"><div><div class="t"><span>Said about <b class="num">52%</b></span><span class="small">happened <b class="num">49%</b> · 195 forecasts</span></div><div class="b" style="width:52%"></div><div class="b h" style="width:49%"></div></div><div><div class="t"><span>Said about <b class="num">65%</b></span><span class="small">happened <b class="num">65%</b> · 147 forecasts</span></div><div class="b" style="width:65%"></div><div class="b h" style="width:65%"></div></div></div>
       <div class="legend"><span><i></i>what it said</span><span><i class="h"></i>what happened</span></div></div><div><h3>Some of this hour's results</h3><ul class="res"><li><div class="hd"><b><a href="https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC" rel="noopener">ANSEM / SOL</a></b><span class="tag hit">✓ Happened</span></div>
@@ -283,9 +285,12 @@
   </section>
   <section class="box panel" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
     <p class="kicker">Step 5 of 5 · Post for you</p>
-    <h2>A post is drafted. It waits for you; nothing is posted on its own.</h2>
+    <h2>A post is drafted. It waits for its owner to approve it; nothing is posted on its own.</h2>
     <div class="two" style="margin-top:14px"><div><div class="post"><p>At <span class="fig num">19</span>:<span class="fig num">00</span> UTC today our agent said it was <span class="fig num">66</span>% likely that ANSEM / SOL volume at <span class="fig num">22</span>:<span class="fig num">00</span> UTC would be below half of the <span class="fig num">19</span>:<span class="fig num">00</span> hour. It came true: <span class="fig num">$47K</span> traded in the <span class="fig num">19</span>:<span class="fig num">00</span> hour, <span class="fig num">$10.4K</span> in the <span class="fig num">22</span>:<span class="fig num">00</span> hour, about <span class="fig num">22</span>% of it.</p></div><div class="post"><p>Record so far: <span class="fig num">342</span> forecasts checked, and its percentages landed about <span class="fig num">19</span>% closer to what happened than a plain guess. One hit proves nothing. We report misses the same way.</p></div></div>
       <div><p class="lead" style="margin-top:0">The agent&#39;s 66% forecast that ANSEM / SOL volume would fall below half came true, with volume going from $47K in the 19:00 UTC hour to $10.4K in the 22:00 UTC hour.</p>
+      <h3>What the AI model did this hour</h3>
+      <p class="small">The forecasts are statistics. The model's part is to choose which pool deserves a closer look, read more about it, and write. Its draft is thrown out if any figure in it is not in the data.</p>
+      <ol class="trail"><li>Looked closer at Pistacio / SOL: read its most recent trades (6 new facts).</li><li>Looked closer at Pistacio / SOL: read its volume hour by hour (3 new facts).</li><li>Looked closer at Pistacio / SOL: read who holds the token (2 new facts).</li><li>Looked closer at BITCOINER / WBTC: read its most recent trades (6 new facts).</li><li>Looked closer at BITCOINER / WBTC: read its volume hour by hour (3 new facts).</li><li>Looked closer at Pistacio / SOL: counted its transactions on Solana itself (2 new facts).</li><li>Draft 1: every figure matched the data.</li><li>Card written by the model and passed the check on attempt 1.</li></ol>
       <p class="tip"><span><span class="fig">Marked</span> figures were checked against the data before the post reached you.</span></p>
       <p class="tip"><span>There is no hurry. If you do nothing, nothing is posted.</span></p>
       <div class="acts"><button class="btn" data-copy="At 19:00 UTC today our agent said it was 66% likely that ANSEM / SOL volume at 22:00 UTC would be below half of the 19:00 hour. It came true: $47K traded in the 19:00 hour, $10.4K in the 22:00 hour, about 22% of it.">Copy the post</button></div></div></div>
@@ -343,7 +348,7 @@
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) stop(); else start();
 
   var HELP = {
-    skill: ["How the score works", "Each forecast is a percentage. The score measures how far those percentages were from what happened, and compares that with always saying the plain rate for any pool. Above zero is better than the plain guess, below zero is worse."],
+    skill: ["How the score works", "Each forecast is a percentage. The score measures how far those percentages were from what happened, and compares that with a plain guess: guessing without looking at the pool. Three plain guesses are tried (always 50%; the usual rate for any pool; how often these forecasts came true, which is only known afterwards) and the agent is measured against whichever did best. Above zero is better than that, below zero is worse."],
     cal: ["How to read this", "If the agent says 36% many times, it should happen about 36% of the time. The closer the two bars, the more its numbers can be trusted."],
     pattern: ["Pattern", "A rule the agent found in past data, such as: a pool that just had a volume spike usually calms down soon."],
     retired: ["Retired", "The agent stops making forecasts with that pattern and says so in public. It does not delete the misses."]
