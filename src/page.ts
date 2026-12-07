@@ -167,6 +167,46 @@ export function meter(total: Score): string {
     </div>`;
 }
 
+export const RECORD_LINK = "https://daily-move.github.io/daily-move/record.html";
+
+/** The open forecasts the agent is most sure of: one per pool, the soonest to be checked first among equals. */
+export function watchList(ledger: Forecast[], now: Date, size = 3): Forecast[] {
+  const seen = new Set<string>();
+  return underCurrentRules(ledger)
+    .filter((f) => f.status === "open" && dueAt(f) > now.getTime())
+    .sort((a, b) => b.probabilityPct - a.probabilityPct || dueAt(a) - dueAt(b))
+    .filter((f) => (seen.has(f.pool.address) ? false : (seen.add(f.pool.address), true)))
+    .slice(0, size);
+}
+
+/** The same list as plain text, ready to paste: the forecasts in the agent's own words, what they are not, and where the record is. */
+export function watchText(list: Forecast[], now: Date): string {
+  return [
+    `Daily Move, volume watch (${dayOf(now)}, ${clock(now)}):`,
+    ...list.map((f, i) => `${i + 1}. ${f.pool.name}: ${f.statement} Checked after ${clock(new Date(dueAt(f)))}.`),
+    "Forecasts about trading volume, not prices, and not advice. Each one is checked afterwards; misses stay on the record:",
+    RECORD_LINK,
+  ].join("\n");
+}
+
+/** "What it is waiting to see": something to use now, not only an account of the past. */
+export function watchBlock(ledger: Forecast[], now: Date): string {
+  const list = watchList(ledger, now);
+  if (list.length === 0) return "";
+  return `<section class="box" style="margin-top:18px">
+    <h2>What it is waiting to see</h2>
+    <p class="small" style="margin:6px 0 12px">The ${list.length === 1 ? "open forecast" : `${list.length} open forecasts`} it is most sure of, for periods that are not over yet. Each will be checked and scored like every other, hit or miss.</p>
+    <ul class="res">${list
+      .map(
+        (f) =>
+          `<li><div class="hd"><b><a href="${esc(f.pool.link)}" rel="noopener">${esc(f.pool.name)}</a></b><span class="tag open num">${f.probabilityPct}%</span></div><div class="s">${esc(f.statement)} History alone said ${f.learnedPct ?? f.probabilityPct}%; any pool: ${f.basePct}%. Checked after ${clock(new Date(dueAt(f)))}.</div></li>`,
+      )
+      .join("")}</ul>
+    <div class="acts"><button class="btn" data-copy="${esc(watchText(list, now))}">Copy as text</button></div>
+    ${tip("These are about trading volume, never about price. They are not advice to buy or sell.")}
+  </section>`;
+}
+
 /** Three ways of guessing without looking at the pool, scored on the same forecasts as the agent. */
 export function rivalBlock(total: Score): string {
   if (total.brier === null || total.baseBrier === null || total.settled < MIN_TO_SCORE) return "";
@@ -477,6 +517,8 @@ export function renderPage(input: PageInput): string {
       </div>
     </div>
   </section>
+
+  ${watchBlock(ledger, now)}
 
   <div class="runhead">
     <h2>The last run, step by step</h2>

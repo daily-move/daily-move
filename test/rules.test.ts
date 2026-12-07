@@ -10,7 +10,7 @@ import { test } from "node:test";
 import { checkChain, extendChain, type Seal } from "../src/chain.ts";
 import { checkUp, namesSetIn } from "../src/doctor.ts";
 import { liveRecord, score, underCurrentRules, underFirstRules } from "../src/ledger.ts";
-import { judgedOf, meter, modelTrail, rivalBlock, verdictOf } from "../src/page.ts";
+import { judgedOf, meter, modelTrail, rivalBlock, verdictOf, watchBlock, watchList, watchText } from "../src/page.ts";
 import { RULES, SETTINGS, forecastsFor, learn, type Forecast, type PoolHistory } from "../src/patterns.ts";
 import { makeServer } from "../src/serve.ts";
 
@@ -244,4 +244,32 @@ test("the page shows what the model did, and says so when the model was not reac
   assert.doesNotMatch(shown, /Read the Solana market/);
   assert.match(modelTrail({ steps, card: { writtenBy: "code" } } as any), /The model was not reached this hour/);
   assert.doesNotMatch(modelTrail({ steps: ["Looked closer at <b>x</b>"], card: { writtenBy: "model" } } as any), /<b>x/);
+});
+
+test("what it expects next: the surest open forecasts, one per pool, never one already due", () => {
+  const now = new Date("2026-12-08T00:10:00Z");
+  const later = Math.floor(now.getTime() / 1000) + 3600;
+  const open = (id: string, address: string, probabilityPct: number, checkStart = later) =>
+    forecast({ id, rules: 2, status: "open", grain: "1h", checkStart, probabilityPct, statement: `${probabilityPct}% likely that this pool's volume falls below half.`, pool: { name: `${id} / SOL`, address, link: `https://www.geckoterminal.com/solana/pools/${address}` } });
+  const ledger = [
+    open("A", "a", 61),
+    open("B", "b", 77),
+    open("B2", "b", 70), // same pool as B: only its surest forecast is listed
+    open("C", "c", 66),
+    open("D", "d", 58),
+    open("LATE", "late", 99, later - 3 * 3600), // its hour is over: waiting to be checked, not something to expect
+    forecast({ id: "DONE", rules: 2, status: "hit", probabilityPct: 95 }),
+  ];
+  assert.deepEqual(watchList(ledger, now).map((f) => f.id), ["B", "C", "A"]);
+  const text = watchText(watchList(ledger, now), now);
+  assert.match(text, /^Daily Move, volume watch \(/);
+  assert.match(text, /1\. B \/ SOL: 77% likely/);
+  assert.match(text, /not prices, and not advice/);
+  assert.match(text, /record\.html$/);
+  const html = watchBlock(ledger, now);
+  assert.match(html, /What it is waiting to see/);
+  assert.match(html, /Checked after \d\d:\d\d UTC\./);
+  assert.equal(html.match(/<li>/g)?.length, 3);
+  assert.match(html, /They are not advice to buy or sell/);
+  assert.equal(watchBlock([], now), ""); // nothing open: the box is not shown
 });
