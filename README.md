@@ -1,0 +1,70 @@
+# Daily Move
+
+An agent that makes forecasts about Solana pools, checks them itself, and shows whether it was right. Misses included.
+
+Every hour it reads the trading volume of Solana pools from the CoinGecko API, writes down forecasts such as "there is a 62% chance this pool's volume falls by half in the next hour", and later reads the data again to see what happened. Everything it said stays on a public record, with the data request that settles each forecast, so anyone can repeat the check.
+
+It forecasts trading volume only. It never says buy or sell, and it does not trade.
+
+## What it does each hour
+
+1. **Checks** the forecasts that came due, against fresh data, and keeps the request and the rows it read as proof.
+2. **Reads the market**: the newest and the most traded Solana pools.
+3. **Changes its mind**: a pattern whose live results fall clearly below what it stated is retired, by the agent, and the reason goes into its diary.
+4. **Forecasts**: applies the patterns that still hold to the last finished hour or day.
+5. **Drafts a post** for a creator about the most useful finding. Nothing is posted: a person approves, edits or skips it. In an edit the words may change; the figures may not.
+
+## How the forecasts are made
+
+- Patterns are learned from past candles of thousands of pools, including pools that died. A pattern is kept only if it beat the plain rate on a first half of the history, again on a second half, and again in the most recent week.
+- Errors are measured across pools, not across forecasts: many forecasts on one pool are not independent evidence.
+- The rate learned from history is pulled halfway back to the plain rate, then moved by the pattern's own live results. The agent stays silent when it has less than ten points to add to the plain rate.
+- One forecast per pool and speed. Only finished hours and days are judged.
+- The score is not "how many came true". A 30% forecast is meant to fail most of the time. The score compares how close its percentages were to what happened with always saying the plain rate (a Brier skill score).
+
+## How CoinGecko is used
+
+All market data comes from the CoinGecko API (on-chain endpoints): pool lists, new pools, the pool filter (which also returns dead pools, so the history is not only survivors), hourly and daily OHLCV, and token holders for a closer look. Every figure on the pages traces to one of those requests. Each settled forecast also shows the same request on the public GeckoTerminal API, which needs no key, so a reader can repeat it.
+
+## How Solana is used
+
+Every pool the agent watches is a Solana pool. Beyond that it uses the chain itself in two ways (`src/solana.ts`, no Solana library: the memo transaction is built and signed in this code and every byte is tested).
+
+**It reads the chain as a second source.** When the agent looks closer at a pool, one of its tools counts the pool's transactions straight from a Solana node (`getSignaturesForAddress`): how many touched the pool in the last hour and how many failed. That figure does not come from CoinGecko, and the request is listed on the page with the others.
+
+**It writes its record's fingerprint to the chain.** Every run seals the forecasts it added (`data/chain.json`): each fingerprint depends on all the earlier ones, so changing an old forecast breaks every fingerprint after it. After the run the agent writes the newest fingerprint into a Solana memo, signed by its own wallet. From then on nobody, its makers included, can change an old forecast without the record ceasing to match the chain. The record page links the transaction and says what its memo must read.
+
+The stamp needs a wallet of the agent's own, used only for the memo fee (0.000005 SOL per stamp). `npm run wallet` makes it and shows its address; the secret stays in `local/`, outside the repository. Without a funded wallet the page says "Not on Solana yet" and the agent carries on.
+
+## Run it
+
+Needs Node 24 or newer.
+
+```
+npm install
+copy .env.example .env      (fill in the keys; never commit .env)
+copy brief.example.json brief.json
+npm run history             (learns the patterns; takes a while)
+npm run run                 (one run of the agent)
+npm run serve               (the pages, at http://localhost:4330)
+npm run wallet              (the agent's wallet for stamping the record on Solana)
+npm run doctor              (says what is in place and what is missing)
+npm test
+```
+
+Without a CoinGecko key it falls back to the public data and watches far fewer pools. Without a model key it still forecasts and checks, but writes no post.
+
+The writing model is reached in one of two ways. With `ANTHROPIC_API_KEY` set, through the Anthropic API (needed on a server). Without it, through Claude Code if it is installed and signed in on the computer (`src/claude-code.ts`): the model gets no tools, only the text of the findings, and must answer in a fixed JSON shape. Either way every figure it writes is checked against the data before the post is shown.
+
+## Known limits
+
+- The record is young. A few hours of forecasts prove little; the score only means something after days of running.
+- The first forecasts (made before 19:00 UTC on 6 Dec 2026) were worse than a plain guess. An independent review found why, the rules were changed, and both sets stay on the record, scored separately.
+- An hour with no candle is read as no trading. For a pool the API stopped covering this would count as a fall.
+- A stamp proves the record has not changed since that stamp. It says nothing about forecasts made before the first stamp, and the hours between a run and its stamp are covered only by the seal.
+- Forecasts made before 13:00 UTC on 6 Dec 2026 have no saved run file, and the proof rows of the first 70 checked forecasts were added after the check.
+- It runs on one computer, on a Windows scheduled task. If the computer is off, it misses the hour and says so on the page.
+
+## Licence
+
+MIT. Market data: CoinGecko API.

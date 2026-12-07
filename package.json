@@ -1,0 +1,25 @@
+{
+  "name": "daily-move",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An agent that makes forecasts about Solana pools from CoinGecko data, checks them itself, and shows whether it was right, misses included.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "collect": "node --env-file-if-exists=.env src/collect.ts",
+    "find": "node src/find.ts",
+    "history": "node --env-file-if-exists=.env src/history.ts",
+    "test": "node --test",
+    "run": "node --env-file-if-exists=.env src/run.ts",
+    "page": "node src/page.ts && node src/record.ts",
+    "serve": "node src/serve.ts",
+    "doctor": "node --env-file-if-exists=.env src/doctor.ts",
+    "wallet": "node src/wallet.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  },
+  "license": "MIT"
+}
