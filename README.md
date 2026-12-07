@@ -2,6 +2,8 @@
 
 An agent that makes forecasts about Solana pools, checks them itself, and shows whether it was right. Misses included.
 
+**See it running:** [the last run](https://daily-move.github.io/daily-move/) · [the full record](https://daily-move.github.io/daily-move/record.html). The pages are refreshed by the agent after every hourly run; if it stops, they say so.
+
 Every hour it reads the trading volume of Solana pools from the CoinGecko API, writes down forecasts such as "there is a 62% chance this pool's volume falls by half in the next hour", and later reads the data again to see what happened. Everything it said stays on a public record, with the data request that settles each forecast, so anyone can repeat the check.
 
 It forecasts trading volume only. It never says buy or sell, and it does not trade.
