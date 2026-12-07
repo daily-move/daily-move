@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { checkChain, readChain, type Seal } from "./chain.ts";
 import { explorerLink, readStamps, type Stamp } from "./solana.ts";
 import { calibration, dueAt, readDiary, readLedger, score, standings, type DiaryEntry } from "./ledger.ts";
-import { CSS, FILE_LINKS, HELP_SCRIPT, calibrationBars, clock, count, dayOf, esc, help, money, earlierLine, judgedOf, meter, pagesNav, plural, poolLink, proofBlock, standingRow, tip, verdictOf, type Links } from "./page.ts";
+import { CSS, FILE_LINKS, HELP_SCRIPT, calibrationBars, clock, count, dayOf, esc, help, money, earlierLine, judgedOf, meter, pagesNav, plural, poolLink, proofBlock, rivalBlock, standingRow, TERMS_LINE, tip, verdictOf, type Links } from "./page.ts";
 import { RULES, baseLabelOf, type Forecast } from "./patterns.ts";
 
 export interface RecordInput {
@@ -107,6 +107,8 @@ export function renderRecord(input: RecordInput): string {
 
   ${bars ? `<section class="part"><div class="box">${bars.replace("<h3>", '<h2 class="h">').replace("</h3>", "</h2>")}${tip("Each forecast is written down once, before the outcome is known. Its words and its percentage are never changed; the outcome and its proof are added when it is checked.")}</div></section>` : ""}
 
+  ${rivalBlock(total) ? `<section class="part"><div class="box">${rivalBlock(total)}</div></section>` : ""}
+
   ${
     live.length
       ? `<section class="part"><h2 class="h">How each pattern${help("pattern", "What is a pattern?")} is doing live</h2><ul class="res grid">${live.map(standingRow).join("")}</ul>${tip("A pattern is retired when its live results fall clearly below what the agent stated. Retired patterns make no more forecasts.")}</section>`
@@ -151,6 +153,7 @@ export function renderRecord(input: RecordInput): string {
   </section>
 
   <p class="attr">Data powered by <a href="https://www.coingecko.com/en/api">Coingecko API</a> · On-chain data provided by <a href="https://www.geckoterminal.com">GeckoTerminal</a></p>
+  ${TERMS_LINE}
 </main>
 <script>${HELP_SCRIPT}${RECORD_SCRIPT}</script>
 </body>

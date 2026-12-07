@@ -67,4 +67,4 @@ The writing model is reached in one of two ways. With `ANTHROPIC_API_KEY` set, t
 
 ## Licence
 
-MIT. Market data: CoinGecko API.
+MIT. Market data: CoinGecko API. What the pages promise and do not promise: [TERMS.md](TERMS.md).

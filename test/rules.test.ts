@@ -10,7 +10,7 @@ import { test } from "node:test";
 import { checkChain, extendChain, type Seal } from "../src/chain.ts";
 import { checkUp, namesSetIn } from "../src/doctor.ts";
 import { liveRecord, score, underCurrentRules, underFirstRules } from "../src/ledger.ts";
-import { judgedOf, meter, verdictOf } from "../src/page.ts";
+import { judgedOf, meter, rivalBlock, verdictOf } from "../src/page.ts";
 import { RULES, SETTINGS, forecastsFor, learn, type Forecast, type PoolHistory } from "../src/patterns.ts";
 import { makeServer } from "../src/serve.ts";
 
@@ -138,6 +138,10 @@ test("the score compares the percentages with a plain guess, and is not shown on
   assert.ok(bad.skill! < 0);
   assert.match(verdictOf(bad), /further from what happened than a plain guess\. The misses stay on the record\./);
   assert.match(meter(bad), /class="meter down"/);
+  // The plain guess is scored beside the agent on the same forecasts, and the page says who is ahead either way.
+  assert.match(rivalBlock(good), /The agent is ahead\./);
+  assert.match(rivalBlock(bad), /The plain guess is ahead\. The agent says so here\./);
+  assert.equal(rivalBlock(score([])), "");
   const few = score(many("hit", 3));
   assert.match(verdictOf(few), /Only 3 forecasts checked so far: too few to score\./);
   assert.match(meter(few), /class="meter none"/);

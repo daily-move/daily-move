@@ -167,6 +167,23 @@ export function meter(total: Score): string {
     </div>`;
 }
 
+/** The plain guess, scored on the same forecasts as the agent: a rival that never looks at the pool. */
+export function rivalBlock(total: Score): string {
+  if (total.brier === null || total.baseBrier === null || total.settled < MIN_TO_SCORE) return "";
+  const agent = total.brier * 100;
+  const plain = total.baseBrier * 100;
+  const top = Math.max(agent, plain, 1);
+  const bar = (name: string, value: number, cls: string) =>
+    `<div><div class="t"><span>${name}</span><span class="small">error <b class="num">${value.toFixed(1)}</b></span></div><div class="b${cls}" style="width:${((value / top) * 100).toFixed(0)}%"></div></div>`;
+  return `<h2 class="h">The agent against a plain guess</h2>
+      <p class="small">Both were scored on the same ${plural(total.settled, "checked forecast")}. The plain guess always states how often the thing usually happens and never looks at the pool. Error runs from 0 (always right) to 100 (always wrong): the shorter bar wins.</p>
+      <div class="cal">${bar("The agent", agent, " h")}${bar("The plain guess", plain, "")}</div>
+      <p class="small">${agent <= plain ? "The agent is ahead." : "The plain guess is ahead. The agent says so here."}</p>`;
+}
+
+/** What the pages promise and do not promise, in one line. */
+export const TERMS_LINE = `<p class="attr">Daily Move is an experiment. Its forecasts are about trading volume, never prices, and nothing here is advice to buy or sell. It asks for no account and collects no personal data. <a href="https://github.com/daily-move/daily-move/blob/main/TERMS.md" rel="noopener">Terms</a> · <a href="https://github.com/daily-move/daily-move" rel="noopener">Code (MIT)</a></p>`;
+
 export function calibrationBars(buckets: Bucket[]): string {
   const filled = buckets.filter((bucket) => bucket.forecasts > 0);
   if (filled.length === 0) return "";
@@ -202,7 +219,8 @@ export function proofBlock(f: Forecast): string {
     : `<p>The agent's own request was not kept for this one.</p>`;
   return `<button class="btn sm" data-proof aria-expanded="false">See the proof ▾</button>
         <div class="proof" hidden>${sent}
-        <p><a href="${esc(publicRequest(f))}" rel="noopener">Repeat the request yourself</a>: the same data from GeckoTerminal's public API, no key needed. It opens as raw data; volume is the last number in each row.</p></div>`;
+        <p><a href="${esc(publicRequest(f))}" rel="noopener">Repeat the request yourself</a>: the same data from GeckoTerminal's public API, no key needed. It opens as raw data; volume is the last number in each row.</p>
+        <p><a href="https://solscan.io/account/${esc(f.pool.address)}" rel="noopener">See this pool on Solana itself</a>: its account and every transaction, on Solscan.</p></div>`;
 }
 
 /** Every request of the run, so that "each one logged" can be seen and not only read. */
@@ -467,6 +485,7 @@ export function renderPage(input: PageInput): string {
   }
 
   <p class="attr">Data powered by <a href="https://www.coingecko.com/en/api">Coingecko API</a> · On-chain data provided by <a href="https://www.geckoterminal.com">GeckoTerminal</a></p>
+  ${TERMS_LINE}
 </main>
 <script>${SCRIPT}${HELP_SCRIPT}</script>
 </body>
