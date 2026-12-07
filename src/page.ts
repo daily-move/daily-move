@@ -401,8 +401,8 @@ function postStep(input: PageInput): Step {
     body: `<div class="two" style="margin-top:14px"><div>${posts.map((post) => `<div class="post">${marked(post)}</div>`).join("")}${edit ? `<p class="small">You edited this at ${clock(new Date(edit.at))}. Its figures were checked again.</p>` : ""}${editor}</div>
       <div><p class="lead" style="margin-top:0">${esc(card.whyToday)}</p>
       ${modelTrail(input.run)}
-      ${tip('<span class="fig">Marked</span> figures were checked against the data before the post reached you.')}
-      ${tip("There is no hurry. If you do nothing, nothing is posted.")}
+      ${tip(input.canDecide ? '<span class="fig">Marked</span> figures were checked against the data before the post reached you.' : '<span class="fig">Marked</span> figures were checked against the data before the draft was accepted.')}
+      ${tip(input.canDecide ? "There is no hurry. If you do nothing, nothing is posted." : "The agent never posts by itself. A person reads the draft and decides.")}
       ${acts}<div class="acts"><button class="btn" data-copy="${esc(posts[0])}">Copy the post</button></div></div></div>`,
   };
 }
