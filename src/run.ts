@@ -18,6 +18,7 @@ import { buildRecord } from "./record.ts";
 import { extendChain, readChain, writeChain } from "./chain.ts";
 import { readStamps, readWallet, rpcOver, stampRecord, writeStamps } from "./solana.ts";
 import { askClaudeCode, claudePath, investigateWithClaudeCode } from "./claude-code.ts";
+import { isSetUp, publish } from "./publish.ts";
 
 /** The counts behind the step lines, kept apart so the page does not have to read them out of sentences. */
 export interface RunStats {
@@ -239,6 +240,14 @@ if (isMain) {
     mkdirSync(join(root, "data", "site"), { recursive: true });
     writeFileSync(join(root, "data", "site", "index.html"), page);
     writeFileSync(join(root, "data", "site", "record.html"), buildRecord(root));
+    // Once the public pages are set up (npm run publish), every run refreshes them. A failure here never stops a run.
+    if (isSetUp(root)) {
+      try {
+        console.log(`Public pages refreshed -> ${publish(root, new Date())}`);
+      } catch (error) {
+        console.log(`Could not refresh the public pages this hour (${(error as Error).message.split("\n")[0]}).`);
+      }
+    }
   }
 
   for (const step of run.steps) console.log(`- ${step}`);

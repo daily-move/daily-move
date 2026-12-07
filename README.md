@@ -48,6 +48,7 @@ npm run history             (learns the patterns; takes a while)
 npm run run                 (one run of the agent)
 npm run serve               (the pages, at http://localhost:4330)
 npm run wallet              (the agent's wallet for stamping the record on Solana)
+npm run publish             (puts the two read-only pages on the repository's gh-pages branch; after that every run refreshes them)
 npm run doctor              (says what is in place and what is missing)
 npm test
 ```
