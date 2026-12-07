@@ -10,7 +10,7 @@ import { test } from "node:test";
 import { checkChain, extendChain, type Seal } from "../src/chain.ts";
 import { checkUp, namesSetIn } from "../src/doctor.ts";
 import { liveRecord, score, underCurrentRules, underFirstRules } from "../src/ledger.ts";
-import { judgedOf, meter, rivalBlock, verdictOf } from "../src/page.ts";
+import { judgedOf, meter, modelTrail, rivalBlock, verdictOf } from "../src/page.ts";
 import { RULES, SETTINGS, forecastsFor, learn, type Forecast, type PoolHistory } from "../src/patterns.ts";
 import { makeServer } from "../src/serve.ts";
 
@@ -128,9 +128,13 @@ test("only forecasts made under the current rules count toward a pattern's live 
 });
 
 test("the score compares the percentages with a plain guess, and is not shown on a handful of results", () => {
-  const many = (status: "hit" | "miss", n: number) => Array.from({ length: n }, (_, i) => forecast({ id: `${status}${i}`, status }));
+  const many = (status: "hit" | "miss", n: number, probabilityPct?: number) => Array.from({ length: n }, (_, i) => forecast({ id: `${status}${i}`, status, ...(probabilityPct ? { probabilityPct } : {}) }));
   assert.equal(score([]).skill, null);
-  const good = score([...many("hit", 14), ...many("miss", 6)]); // said 70%, happened 70%; plain guess said 40%
+  // Saying the same 70% every time when 70% happen is no better than a fixed guess: no credit for that.
+  const flat = score([...many("hit", 14, 70), ...many("miss", 6, 70)]);
+  assert.ok(Math.abs(flat.skill!) < 1e-9);
+  // Credit comes from telling the cases apart: higher where it happened, lower where it did not.
+  const good = score([...many("hit", 14, 80), ...many("miss", 6, 35)]);
   assert.ok(good.skill! > 0);
   assert.match(verdictOf(good), /^Over 20 checked forecasts its percentages were \d+% closer to what happened than a plain guess\.$/);
   assert.match(meter(good), /class="meter up"/);
@@ -139,7 +143,8 @@ test("the score compares the percentages with a plain guess, and is not shown on
   assert.match(verdictOf(bad), /further from what happened than a plain guess\. The misses stay on the record\./);
   assert.match(meter(bad), /class="meter down"/);
   // The plain guess is scored beside the agent on the same forecasts, and the page says who is ahead either way.
-  assert.match(rivalBlock(good), /The agent is ahead\./);
+  assert.match(rivalBlock(good), /The agent is ahead of all three\./);
+  assert.match(rivalBlock(good), /Always saying 50%/);
   assert.match(rivalBlock(bad), /The plain guess is ahead\. The agent says so here\./);
   assert.equal(rivalBlock(score([])), "");
   const few = score(many("hit", 3));
@@ -228,4 +233,15 @@ test("a pattern that held in the past but not in the most recent week is not tru
   const spike = spikeOf([...hourWorld(), ...recent]);
   assert.ok(spike.recent && spike.recent.cases >= SETTINGS.minRecent);
   assert.equal(spike.holds, false);
+});
+
+test("the page shows what the model did, and says so when the model was not reached", () => {
+  const steps = ["Read the Solana market.", "Looked closer at A / SOL: read its most recent trades (6 new facts).", "Draft 1 rejected by the check: 95 is not in the data", "Draft 2: every figure matched the data.", "Card written by the model and passed the check on attempt 2.", "Saved the card for review."];
+  const shown = modelTrail({ steps, card: { writtenBy: "model" } } as any);
+  assert.match(shown, /What the AI model did this hour/);
+  assert.equal(shown.match(/<li>/g)?.length, 4);
+  assert.match(shown, /Draft 1 rejected by the check/); // a thrown-out draft is shown, not hidden
+  assert.doesNotMatch(shown, /Read the Solana market/);
+  assert.match(modelTrail({ steps, card: { writtenBy: "code" } } as any), /The model was not reached this hour/);
+  assert.doesNotMatch(modelTrail({ steps: ["Looked closer at <b>x</b>"], card: { writtenBy: "model" } } as any), /<b>x/);
 });

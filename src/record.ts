@@ -42,13 +42,15 @@ function row(f: Forecast): string {
 export function stampBlock(chain: Seal[], stamps: Stamp[]): string {
   const sealed = new Set(chain.map((seal) => seal.hash));
   const good = stamps.filter((stamp) => sealed.has(stamp.hash));
-  if (good.length === 0) return '<p class="small"><span class="tag open">Not on Solana yet</span> The agent has no wallet to pay the fee, so the fingerprint has not been written to the chain.</p>';
+  if (good.length === 0) return '<p class="small"><span class="tag open">Not on Solana yet</span> The fingerprint has not been written to the chain yet. The agent writes it at the end of a run, once its wallet holds the fee.</p>';
   const last = good.at(-1) as Stamp;
   const isHead = last.hash === chain.at(-1)?.hash;
   return `<p><span class="tag hit">✓ Stamped on Solana</span> The agent has written ${plural(good.length, "fingerprint")} of this record into Solana, where it cannot change them. The latest, on ${stamp(last.at)}, covers the first ${count(last.upTo)} forecasts${isHead ? "" : "; the newest run is not stamped yet"}.</p>
         <p class="small"><a class="btn sm" href="${esc(explorerLink(last.signature))}" target="_blank" rel="noopener noreferrer">See the transaction on Solana ↗</a></p>
         <p class="small">To check it yourself: the memo of that transaction must read <code>daily-move record ${count(last.upTo).replace(/,/g, "")} ${esc(last.hash)}</code>, signed by <code>${esc(last.address)}</code>.</p>`;
 }
+
+const RECORD_AT = "https://daily-move.github.io/daily-move/";
 
 export function renderRecord(input: RecordInput): string {
   const { ledger, diary, now } = input;
@@ -146,6 +148,7 @@ export function renderRecord(input: RecordInput): string {
       <button class="chip" data-f="open" aria-pressed="false">Open <b class="num">${count(open.length)}</b></button>
     </div>
     ${cut ? `<p class="small">Showing the latest ${count(ROWS_SHOWN)} of each kind. The counts above are of all of them.</p>` : ""}
+    <p class="small">The whole record, to recompute the score yourself: <a href="${RECORD_AT}forecasts.json" rel="noopener">every forecast</a> · <a href="${RECORD_AT}chain.json" rel="noopener">the seals</a> · <a href="https://github.com/daily-move/daily-move/commits/gh-pages" rel="noopener">what these pages said, hour by hour</a>.</p>
     ${voided ? `<p class="small">${plural(voided, "forecast")} could not be checked because the pool had no data for the hour or day it was made in. ${voided === 1 ? "It counts" : "They count"} neither way.</p>` : ""}
     <ul class="res grid" id="rows">${shown.map(row).join("")}</ul>
     <p class="small" id="empty" hidden>Nothing of this kind yet.</p>

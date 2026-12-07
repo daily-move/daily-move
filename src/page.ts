@@ -167,18 +167,18 @@ export function meter(total: Score): string {
     </div>`;
 }
 
-/** The plain guess, scored on the same forecasts as the agent: a rival that never looks at the pool. */
+/** Three ways of guessing without looking at the pool, scored on the same forecasts as the agent. */
 export function rivalBlock(total: Score): string {
   if (total.brier === null || total.baseBrier === null || total.settled < MIN_TO_SCORE) return "";
   const agent = total.brier * 100;
-  const plain = total.baseBrier * 100;
-  const top = Math.max(agent, plain, 1);
+  const top = Math.max(agent, ...total.rivals.map((r) => r.brier * 100), 1);
   const bar = (name: string, value: number, cls: string) =>
     `<div><div class="t"><span>${name}</span><span class="small">error <b class="num">${value.toFixed(1)}</b></span></div><div class="b${cls}" style="width:${((value / top) * 100).toFixed(0)}%"></div></div>`;
+  const beaten = total.rivals.filter((r) => agent < r.brier * 100).length;
   return `<h2 class="h">The agent against a plain guess</h2>
-      <p class="small">Both were scored on the same ${plural(total.settled, "checked forecast")}. The plain guess always states how often the thing usually happens and never looks at the pool. Error runs from 0 (always right) to 100 (always wrong): the shorter bar wins.</p>
-      <div class="cal">${bar("The agent", agent, " h")}${bar("The plain guess", plain, "")}</div>
-      <p class="small">${agent <= plain ? "The agent is ahead." : "The plain guess is ahead. The agent says so here."}</p>`;
+      <p class="small">A plain guess does not look at the pool. Here are three, scored on the same ${plural(total.settled, "checked forecast")} as the agent. Error runs from 0 (always right) to 100 (always wrong): shorter is better. The agent's score is measured against the best of the three, and the last one is only known afterwards.</p>
+      <div class="cal">${bar("The agent", agent, " h")}${total.rivals.map((r) => bar(esc(r.name), r.brier * 100, "")).join("")}</div>
+      <p class="small">${beaten === total.rivals.length ? "The agent is ahead of all three." : beaten === 0 ? "The plain guess is ahead. The agent says so here." : `The agent is ahead of ${beaten} of the ${total.rivals.length}. The plain guess is ahead. The agent says so here.`}</p>`;
 }
 
 /** What the pages promise and do not promise, in one line. */
@@ -351,6 +351,16 @@ function marked(post: string): string {
     .join("");
 }
 
+/** What the AI model did in this run, in the order it did it: the closer looks it chose, and each draft the check let through or threw out. */
+export function modelTrail(run: Run): string {
+  const lines = run.steps.filter((step) => /^(Looked closer|Draft \d|Card written)/.test(step));
+  if (run.card.writtenBy !== "model") return `<h3>The AI model this hour</h3><p class="small">The model was not reached this hour, so no post was written. The forecasts do not depend on it and were made as usual.</p>`;
+  if (lines.length === 0) return "";
+  return `<h3>What the AI model did this hour</h3>
+      <p class="small">The forecasts are statistics. The model's part is to choose which pool deserves a closer look, read more about it, and write. Its draft is thrown out if any figure in it is not in the data.</p>
+      <ol class="trail">${lines.map((line) => `<li>${esc(line)}</li>`).join("")}</ol>`;
+}
+
 function postStep(input: PageInput): Step {
   const { card } = input.run;
   const hasPost = card.posts.length > 0;
@@ -387,9 +397,10 @@ function postStep(input: PageInput): Step {
     short: "Post",
     outcome: decision ? `You ${decision.choice} the draft` : "A draft waits; nothing is posted",
     state: decision ? "✓ Done" : "◷ Waiting",
-    title: "A post is drafted. It waits for you; nothing is posted on its own.",
+    title: input.canDecide ? "A post is drafted. It waits for you; nothing is posted on its own." : "A post is drafted. It waits for its owner to approve it; nothing is posted on its own.",
     body: `<div class="two" style="margin-top:14px"><div>${posts.map((post) => `<div class="post">${marked(post)}</div>`).join("")}${edit ? `<p class="small">You edited this at ${clock(new Date(edit.at))}. Its figures were checked again.</p>` : ""}${editor}</div>
       <div><p class="lead" style="margin-top:0">${esc(card.whyToday)}</p>
+      ${modelTrail(input.run)}
       ${tip('<span class="fig">Marked</span> figures were checked against the data before the post reached you.')}
       ${tip("There is no hurry. If you do nothing, nothing is posted.")}
       ${acts}<div class="acts"><button class="btn" data-copy="${esc(posts[0])}">Copy the post</button></div></div></div>`,
@@ -457,7 +468,7 @@ export function renderPage(input: PageInput): string {
     ${meter(total)}
     <div>
       <h1>${esc(headline(run))}</h1>
-      <p>${waiting ? "A post is drafted and waits for you. Nothing is posted on its own." : "Nothing needs you right now. It checks itself every hour and keeps the misses on the record."}${earlier.length ? ` ${esc(earlierLine(first))}` : ""}</p>
+      <p>${waiting ? (input.canDecide ? "A post is drafted and waits for you. Nothing is posted on its own." : "A post is drafted and waits for its owner to approve it. Nothing is posted on its own.") : input.canDecide ? "Nothing needs you right now. It checks itself every hour and keeps the misses on the record." : "It checks itself every hour and keeps the misses on the record."}${earlier.length ? ` ${esc(earlierLine(first))}` : ""}</p>
       <div class="facts">
         <span class="fact"><b class="num">${count(made.made)}</b> forecasts made</span>
         <span class="fact"><b class="num">${count(made.settled)}</b> checked</span>
@@ -632,6 +643,8 @@ export const CSS = `
   .pop b{display:block;margin-bottom:2px}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:calc(100vw - 32px)}
   .attr{font-size:13px;color:var(--muted);margin:28px 0 0}
+  .trail{margin:8px 0 0;padding-left:1.4em;font-size:14px;color:var(--text)}
+  .trail li{padding:2px 0}
   @media(max-width:760px){
     .box{padding:16px}
     .node .card{margin:0 3px;padding:8px 2px;text-align:center;border-radius:12px}
@@ -697,7 +710,7 @@ export const SCRIPT = `
 // The help marks, the copy button and the creator's choices. Shared by both pages.
 export const HELP_SCRIPT = `
   var HELP = {
-    skill: ["How the score works", "Each forecast is a percentage. The score measures how far those percentages were from what happened, and compares that with always saying the plain rate for any pool. Above zero is better than the plain guess, below zero is worse."],
+    skill: ["How the score works", "Each forecast is a percentage. The score measures how far those percentages were from what happened, and compares that with a plain guess: guessing without looking at the pool. Three plain guesses are tried (always 50%; the usual rate for any pool; how often these forecasts came true, which is only known afterwards) and the agent is measured against whichever did best. Above zero is better than that, below zero is worse."],
     cal: ["How to read this", "If the agent says 36% many times, it should happen about 36% of the time. The closer the two bars, the more its numbers can be trusted."],
     pattern: ["Pattern", "A rule the agent found in past data, such as: a pool that just had a volume spike usually calms down soon."],
     retired: ["Retired", "The agent stops making forecasts with that pattern and says so in public. It does not delete the misses."]

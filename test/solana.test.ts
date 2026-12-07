@@ -77,7 +77,8 @@ test("the agent counts a pool's transactions from the chain, and says so when th
   assert.deepEqual(await activityOf("POOL", NOW, async () => []), { transactions: 0, failed: 0, minutes: 60, newest: null });
 });
 
-function node(balance: number) {
+const NO_WAIT = async () => {};
+function node(balance: number, confirms = true) {
   const sent: string[] = [];
   const rpc: Rpc = async (method, params) => {
     if (method === "getBalance") return { value: balance };
@@ -86,6 +87,7 @@ function node(balance: number) {
       sent.push(params[0] as string);
       return "SIGNATURE" + sent.length;
     }
+    if (method === "getSignatureStatuses") return { value: [confirms ? { err: null, confirmationStatus: "confirmed" } : null] };
     throw new Error(`unexpected ${method}`);
   };
   return { rpc, sent };
@@ -95,16 +97,22 @@ test("stamping: the fingerprint goes to Solana once, signed by the agent, and ne
   const wallet = newWallet();
   const stamps: Stamp[] = [];
   const { rpc, sent } = node(1_000_000);
-  const stamp = await stampRecord(stamps, { hash: HASH, upTo: 541 }, wallet, rpc, NOW.toISOString());
+  const stamp = await stampRecord(stamps, { hash: HASH, upTo: 541 }, wallet, rpc, NOW.toISOString(), NO_WAIT);
   assert.deepEqual(stamp, { at: NOW.toISOString(), hash: HASH, upTo: 541, signature: "SIGNATURE1", address: wallet.address });
   assert.equal(signedBy(sent[0], wallet.address), true);
   assert.ok(Buffer.from(sent[0], "base64").toString("latin1").endsWith(`daily-move record 541 ${HASH}`));
   // Same fingerprint again: nothing is sent.
-  assert.equal(await stampRecord(stamps, { hash: HASH, upTo: 541 }, wallet, rpc, NOW.toISOString()), null);
+  assert.equal(await stampRecord(stamps, { hash: HASH, upTo: 541 }, wallet, rpc, NOW.toISOString(), NO_WAIT), null);
   assert.equal(sent.length, 1);
   // A new fingerprint is a new stamp.
-  await stampRecord(stamps, { hash: "cd".repeat(32), upTo: 560 }, wallet, rpc, NOW.toISOString());
+  await stampRecord(stamps, { hash: "cd".repeat(32), upTo: 560 }, wallet, rpc, NOW.toISOString(), NO_WAIT);
   assert.equal(stamps.length, 2);
+  // Sent but never confirmed by the chain: it is not written down as a stamp.
+  const lost = node(1_000_000, false);
+  const none: Stamp[] = [];
+  await assert.rejects(stampRecord(none, { hash: "ef".repeat(32), upTo: 600 }, wallet, lost.rpc, NOW.toISOString(), NO_WAIT), /did not confirm it in time; it is not counted/);
+  assert.equal(lost.sent.length, 1);
+  assert.equal(none.length, 0);
 });
 
 test("stamping: an empty wallet sends nothing and says why", async () => {

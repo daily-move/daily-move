@@ -11,7 +11,7 @@ It forecasts trading volume only. It never says buy or sell, and it does not tra
 ## What it does each hour
 
 1. **Checks** the forecasts that came due, against fresh data, and keeps the request and the rows it read as proof.
-2. **Reads the market**: the newest and the most traded Solana pools.
+2. **Reads the market**: the Solana pools that are trending on CoinGecko right now.
 3. **Changes its mind**: a pattern whose live results fall clearly below what it stated is retired, by the agent, and the reason goes into its diary.
 4. **Forecasts**: applies the patterns that still hold to the last finished hour or day.
 5. **Drafts a post** for a creator about the most useful finding. Nothing is posted: a person approves, edits or skips it. In an edit the words may change; the figures may not.
@@ -22,7 +22,8 @@ It forecasts trading volume only. It never says buy or sell, and it does not tra
 - Errors are measured across pools, not across forecasts: many forecasts on one pool are not independent evidence.
 - The rate learned from history is pulled halfway back to the plain rate, then moved by the pattern's own live results. The agent stays silent when it has less than ten points to add to the plain rate.
 - One forecast per pool and speed. Only finished hours and days are judged.
-- The score is not "how many came true". A 30% forecast is meant to fail most of the time. The score compares how close its percentages were to what happened with always saying the plain rate (a Brier skill score).
+- The score is not "how many came true". A 30% forecast is meant to fail most of the time. The score compares how close its percentages were to what happened with a plain guess (a Brier skill score). Three plain guesses are scored on the same forecasts: always 50%, the usual rate for any pool, and the rate at which these very forecasts came true (known only afterwards). The agent is held to the best of the three. A second independent review (7 Dec 2026) showed that comparing only with the usual rate flattered the agent, because it speaks only about pools that are already unusual; the headline fell from about 19% to about 6% when this was fixed.
+- The whole record is public as files, next to the pages: `forecasts.json`, `chain.json`, `stamps.json`. The history of the `gh-pages` branch shows what the pages said, hour by hour.
 
 ## How CoinGecko is used
 

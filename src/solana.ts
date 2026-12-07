@@ -179,12 +179,21 @@ export function writeStamps(file: string, stamps: Stamp[]): void {
 }
 
 /** Writes the record's fingerprint to Solana, unless that fingerprint is already there. Returns the new stamp, or null. */
-export async function stampRecord(stamps: Stamp[], seal: { hash: string; upTo: number }, wallet: Wallet, rpc: Rpc, at: string): Promise<Stamp | null> {
+export async function stampRecord(stamps: Stamp[], seal: { hash: string; upTo: number }, wallet: Wallet, rpc: Rpc, at: string, pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))): Promise<Stamp | null> {
   if (stamps.some((stamp) => stamp.hash === seal.hash)) return null;
   const balance = Number((await rpc("getBalance", [wallet.address]))?.value ?? 0);
   if (balance < LAMPORTS_PER_STAMP) throw new Error(`the agent's wallet ${wallet.address} holds too little SOL for the fee`);
   const blockhash = String((await rpc("getLatestBlockhash", [{ commitment: "finalized" }])).value.blockhash);
   const signature = String(await rpc("sendTransaction", [memoTransaction(wallet, blockhash, memoFor(seal.hash, seal.upTo)), { encoding: "base64" }]));
+  // Sending is not landing: the stamp is written down only when the chain says the transaction is in.
+  let landed = false;
+  for (let attempt = 0; attempt < 20 && !landed; attempt++) {
+    await pause(2000);
+    const status = (await rpc("getSignatureStatuses", [[signature]]))?.value?.[0];
+    if (status?.err) throw new Error(`Solana refused the stamp ${signature}`);
+    landed = status?.confirmationStatus === "confirmed" || status?.confirmationStatus === "finalized";
+  }
+  if (!landed) throw new Error(`the stamp ${signature} was sent but Solana did not confirm it in time; it is not counted`);
   const stamp: Stamp = { at, hash: seal.hash, upTo: seal.upTo, signature, address: wallet.address };
   stamps.push(stamp);
   return stamp;

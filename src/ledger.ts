@@ -139,10 +139,18 @@ export interface Score {
   hits: number;
   /** Mean squared gap between the stated probability and what happened. Lower is better. */
   brier: number | null;
-  /** The same measure for someone who always states the plain base rate. */
+  /** The same measure for three ways of guessing without looking at the pool. */
+  rivals: Rival[];
+  /** The best of those three: the plain guess the agent is compared with. */
   baseBrier: number | null;
-  /** How much closer than the plain rate: 1 - brier / baseBrier. Above 0 is better than a plain guess, below 0 is worse. */
+  /** How much closer than that plain guess: 1 - brier / baseBrier. Above 0 is better than a plain guess, below 0 is worse. */
   skill: number | null;
+}
+
+export interface Rival {
+  id: "coin" | "usual" | "own";
+  name: string;
+  brier: number;
 }
 
 const decided = (f: Forecast) => f.status === "hit" || f.status === "miss";
@@ -152,15 +160,28 @@ export function score(ledger: Forecast[]): Score {
   const mean = (values: number[]) => (values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null);
   const outcome = (f: Forecast) => (f.status === "hit" ? 1 : 0);
   const brier = mean(settled.map((f) => (f.probabilityPct / 100 - outcome(f)) ** 2));
-  const baseBrier = mean(settled.map((f) => (f.basePct / 100 - outcome(f)) ** 2));
+  // Comparing only with the usual rate for any pool would flatter the agent: it speaks only about pools
+  // that are already unusual. So it is also compared with a coin, and with someone who knew beforehand
+  // how often its forecasts would come true and always said that. The best of the three is the bar.
+  const rate = settled.length ? settled.filter((f) => f.status === "hit").length / settled.length : 0;
+  const rivals: Rival[] = settled.length
+    ? [
+        { id: "coin", name: "Always saying 50%", brier: 0.25 },
+        { id: "usual", name: "Always saying the usual rate for any pool", brier: mean(settled.map((f) => (f.basePct / 100 - outcome(f)) ** 2)) as number },
+        { id: "own", name: "Always saying how often these forecasts came true", brier: rate * (1 - rate) },
+      ]
+    : [];
+  const baseBrier = rivals.length ? Math.min(...rivals.map((r) => r.brier)) : null;
   return {
     made: ledger.length,
     open: ledger.filter((f) => f.status === "open").length,
     settled: settled.length,
     hits: settled.filter((f) => f.status === "hit").length,
     brier,
+    rivals,
     baseBrier,
-    skill: brier !== null && baseBrier !== null && baseBrier > 0 ? 1 - brier / baseBrier : null,
+    // When every forecast went the same way a fixed guess is perfect, and nothing can be closer than that.
+    skill: brier === null || baseBrier === null ? null : baseBrier > 0 ? 1 - brier / baseBrier : brier === 0 ? 0 : -1,
   };
 }
 

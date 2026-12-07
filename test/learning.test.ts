@@ -238,6 +238,9 @@ test("the score counts misses and compares the agent with the plain base rate", 
   assert.equal(s.settled, 3);
   assert.equal(s.hits, 2);
   assert.ok(Math.abs(s.brier! - (0.04 + 0.04 + 0.64) / 3) < 1e-9);
-  assert.ok(Math.abs(s.baseBrier! - (0.36 + 0.36 + 0.16) / 3) < 1e-9);
+  assert.ok(Math.abs(s.rivals.find((r) => r.id === "usual")!.brier - (0.36 + 0.36 + 0.16) / 3) < 1e-9);
+  assert.equal(s.rivals.find((r) => r.id === "coin")!.brier, 0.25);
+  assert.ok(Math.abs(s.rivals.find((r) => r.id === "own")!.brier - (2 / 3) * (1 / 3)) < 1e-9); // two of three came true
+  assert.equal(s.baseBrier, Math.min(...s.rivals.map((r) => r.brier))); // the agent is held to the best of the three
   assert.equal(score([]).brier, null);
 });

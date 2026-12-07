@@ -3,7 +3,9 @@
 //
 // Only the pages go there. They are the read-only pages the agent already
 // writes after every run: no buttons that decide anything, no key, no wallet.
-// The branch holds one commit, replaced each hour, so it does not grow.
+// With them goes the record itself (every forecast, the seals, the stamps), so
+// anyone can recompute the score. Each hour is a new commit: the branch's
+// history shows what the pages said and when.
 //
 // `npm run publish` sets it up the first time and publishes. After that every
 // run publishes by itself, and a failure to publish never stops a run.
@@ -13,7 +15,8 @@ import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const PAGES = ["index.html", "record.html"]; // nothing else is ever copied
+export const PAGES = ["index.html", "record.html"];
+export const RECORD_FILES = ["forecasts.json", "chain.json", "stamps.json", "diary.json"]; // from data/; nothing else is ever copied
 export const BRANCH = "gh-pages";
 
 export type Git = (args: string[], cwd: string) => string;
@@ -48,21 +51,15 @@ export function setUp(root: string, run: Git = git): void {
   run(["remote", "add", "origin", run(["remote", "get-url", "origin"], root)], folder);
 }
 
-/** Copies the two pages and replaces the one commit on the branch. Returns the public address. */
+/** Copies the two pages and the record, and adds one commit to the branch. Returns the public address. */
 export function publish(root: string, at: Date, run: Git = git): string | null {
   const folder = siteFolder(root);
   for (const page of PAGES) copyFileSync(join(root, "data", "site", page), join(folder, page));
+  for (const file of RECORD_FILES) if (existsSync(join(root, "data", file))) copyFileSync(join(root, "data", file), join(folder, file));
   writeFileSync(join(folder, ".nojekyll"), ""); // serve the files as they are
   run(["add", "-A"], folder);
-  let first = false;
-  try {
-    run(["rev-parse", "--verify", "-q", "HEAD"], folder);
-  } catch {
-    first = true;
-  }
-  const message = `The pages as of ${at.toISOString().slice(0, 16).replace("T", " ")} UTC`;
-  run(first ? ["commit", "-q", "-m", message] : ["commit", "-q", "--amend", "-m", message], folder);
-  run(["push", "-q", "--force", "origin", BRANCH], folder);
+  if (run(["status", "--porcelain"], folder) !== "") run(["commit", "-q", "-m", `The pages as of ${at.toISOString().slice(0, 16).replace("T", " ")} UTC`], folder);
+  run(["push", "-q", "origin", BRANCH], folder);
   return publicAddress(run(["remote", "get-url", "origin"], folder));
 }
 

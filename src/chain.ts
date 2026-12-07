@@ -5,7 +5,7 @@
 // What this does and does not prove: it shows the record is consistent with its
 // own seals. It does not stop someone who rewrites the record and all the seals
 // together. For that the latest fingerprint has to be published somewhere the
-// agent cannot change (a Solana memo is the plan); that part is not built.
+// agent cannot change: a Solana memo, written after each run (src/solana.ts).
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

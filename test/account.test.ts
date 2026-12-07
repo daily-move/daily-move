@@ -159,7 +159,7 @@ test("a settled forecast becomes a finding with the real volumes, hit or miss", 
   assert.equal(finding.facts[2].value, 80); // 6.16M is 80% of 7.7M
   assert.equal(finding.facts[4].value, 1);
   assert.equal(finding.facts.length, 5); // one checked forecast is too few to state a score
-  const many = Array.from({ length: 20 }, (_, i) => forecast({ id: `m${i}`, probabilityPct: 70, basePct: 40, status: i < 14 ? "hit" : "miss", dayVolumeUsd: 100, checkVolumeUsd: 10 }));
+  const many = Array.from({ length: 20 }, (_, i) => forecast({ id: `m${i}`, probabilityPct: i < 14 ? 80 : 35, basePct: 40, status: i < 14 ? "hit" : "miss", dayVolumeUsd: 100, checkVolumeUsd: 10 }));
   const scored = reportFinding(many[0], score(many))!;
   assert.equal(scored.facts[4].value, 20);
   assert.match(scored.facts[5].label, /how much closer to what happened its percentages were than a plain guess/);
