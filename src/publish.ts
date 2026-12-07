@@ -11,7 +11,7 @@
 // run publishes by itself, and a failure to publish never stops a run.
 
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -56,6 +56,7 @@ export function publish(root: string, at: Date, run: Git = git): string | null {
   const folder = siteFolder(root);
   for (const page of PAGES) copyFileSync(join(root, "data", "site", page), join(folder, page));
   for (const file of RECORD_FILES) if (existsSync(join(root, "data", file))) copyFileSync(join(root, "data", file), join(folder, file));
+  if (existsSync(join(root, "data", "site", "api"))) cpSync(join(root, "data", "site", "api"), join(folder, "api"), { recursive: true }); // the public API files
   writeFileSync(join(folder, ".nojekyll"), ""); // serve the files as they are
   run(["add", "-A"], folder);
   if (run(["status", "--porcelain"], folder) !== "") run(["commit", "-q", "-m", `The pages as of ${at.toISOString().slice(0, 16).replace("T", " ")} UTC`], folder);

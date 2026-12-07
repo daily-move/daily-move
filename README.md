@@ -39,6 +39,16 @@ Every pool the agent watches is a Solana pool. Beyond that it uses the chain its
 
 The stamp needs a wallet of the agent's own, used only for the memo fee (0.000005 SOL per stamp). `npm run wallet` makes it and shows its address; the secret stays in `local/`, outside the repository. Without a funded wallet the page says "Not on Solana yet" and the agent carries on.
 
+## Public API
+
+Two JSON files, rewritten after every run. No key, no sign-up, no server: they are served with the pages.
+
+- `https://daily-move.github.io/daily-move/api/v1/open.json`: the forecasts not yet checked, surest first, each with its pool address, its percentage, what history alone said, and when it will be checked.
+- `https://daily-move.github.io/daily-move/api/v1/score.json`: the agent's error beside the three plain guesses, on the same checked forecasts.
+- `https://daily-move.github.io/daily-move/forecasts.json`: every forecast ever made, with the proof kept for each checked one.
+
+`asOf` says when a file was written. If the agent stops, the files stop changing; check `asOf` before trusting them. They are forecasts about volume, not advice (see `TERMS.md`).
+
 ## Run it
 
 Needs Node 24 or newer.
