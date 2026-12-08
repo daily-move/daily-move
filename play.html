@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Move · Beat the agent</title>
+<style>
+  :root{--bg:#fff;--ink:#111a2b;--text:#2c3649;--muted:#5b6578;--line:#dfe4ec;--accent:#2f3fd0;--accent-soft:#eceeff;--accent-dark:#1f2a94;--up:#0b7a4d;--up-soft:#e3f4ec;--down:#b3362e;--down-soft:#fbeae8;--wait:#8a6400;--wait-soft:#fff5d6;color-scheme:light}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding-bottom:48px}
+  a{color:var(--accent)}
+  button{font:inherit;cursor:pointer;color:inherit}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .num{font-variant-numeric:tabular-nums}
+  [hidden]{display:none!important}
+  svg{display:block}
+  h1{font-size:clamp(21px,2.6vw,27px);line-height:1.3;font-weight:650;color:var(--ink);margin:0;text-wrap:balance}
+  h2{font-size:clamp(19px,2.2vw,22px);line-height:1.3;font-weight:650;color:var(--ink);margin:0;text-wrap:balance}
+  h3{font-size:15px;font-weight:650;color:var(--ink);margin:20px 0 8px}
+  .small{font-size:14px;color:var(--muted)}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:18px 0 16px}
+  .brand{font-weight:700;font-size:17px;color:var(--ink)}
+  .where{display:inline-flex;gap:4px;background:#eef1f6;border:1px solid #dde4ef;border-radius:999px;padding:3px;margin-right:auto}
+  .where a{padding:6px 14px;min-height:36px;display:inline-flex;align-items:center;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none}
+  .where a:hover{color:var(--ink)}
+  .where a[aria-current="page"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(17,26,43,.18)}
+  .editor{margin-top:12px}
+  .editor label{display:block;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px}
+  .editor textarea{width:100%;font:inherit;color:var(--ink);border:1.5px solid #b9c2d3;border-radius:12px;padding:12px;background:#fff;resize:vertical}
+  .editor .small.bad{color:var(--down);font-weight:600}
+  .live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  .live i{width:9px;height:9px;border-radius:50%;background:var(--up);animation:beat 2.4s infinite}
+  .live.stale{color:var(--wait);font-weight:600}
+  .live.stale i{background:#c79a00;animation:none}
+  @keyframes beat{0%{box-shadow:0 0 0 0 rgba(11,122,77,.45)}70%{box-shadow:0 0 0 9px rgba(11,122,77,0)}100%{box-shadow:0 0 0 0 rgba(11,122,77,0)}}
+  .box{background:linear-gradient(180deg,#f6f8fc 0%,#eaeff7 100%);border:1px solid #dde4ef;border-bottom-color:#c5cedd;border-radius:18px;padding:22px;min-width:0;box-shadow:inset 0 1px 0 #fff,0 1px 1px rgba(17,26,43,.05),0 6px 12px -4px rgba(17,26,43,.11),0 18px 32px -14px rgba(17,26,43,.2)}
+  .answer{display:grid;gap:18px 26px;grid-template-columns:minmax(0,1fr);align-items:center}
+  @media(min-width:720px){.answer{grid-template-columns:auto minmax(0,1fr)}}
+  .meter{display:grid;justify-items:center;text-align:center;gap:2px;min-width:150px;margin:0 auto;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid #d3dae6;box-shadow:inset 0 2px 4px rgba(17,26,43,.05)}
+  .meter b{font-size:34px;line-height:1.1;font-weight:700;color:var(--ink)}
+  .meter.up b{color:var(--up)} .meter.down b{color:var(--down)}
+  .meter span{font-size:14px;color:var(--text)}
+  .meter small{font-size:13px;color:var(--muted)}
+  .tag.nope{background:#eef1f6;color:var(--muted)}
+  .ring{position:relative;width:132px;height:132px;margin:0 auto}
+  .ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .ring .mid b{font-size:20px;line-height:1.1;color:var(--ink);font-weight:700}
+  .ring .mid span{font-size:13px;color:var(--muted)}
+  .answer p{margin:8px 0 0;max-width:60ch}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .fact{background:#fff;border:1px solid #d3dae6;border-radius:999px;padding:5px 12px;font-size:14px}
+  .fact b{color:var(--ink)}
+  .runhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;margin:30px 0 12px}
+  .runhead h2,.after h2{font-size:18px}
+  .play{display:inline-flex;align-items:center;gap:8px;border:1px solid #cfd7e4;background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px;color:var(--ink);box-shadow:0 2px 0 #c9d1de}
+  .play svg{width:14px;height:14px}
+  .pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+  .node{position:relative;border:0;background:transparent;padding:0;text-align:left;min-width:0}
+  .node .card{display:block;position:relative;height:100%;margin:0 7px;padding:14px 14px 12px;border-radius:14px;background:#fff;border:1.5px solid #cfd7e4;box-shadow:0 3px 0 #c9d1de,0 10px 18px -12px rgba(17,26,43,.35);transition:transform .12s,box-shadow .12s,border-color .12s;overflow:hidden}
+  .node:hover .card{transform:translateY(-2px);border-color:#9aa6bd;box-shadow:0 5px 0 #c9d1de,0 14px 22px -12px rgba(17,26,43,.4)}
+  .node:active .card{transform:translateY(2px);box-shadow:0 1px 0 #c9d1de}
+  .node[aria-selected="true"] .card{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 3px 0 var(--accent-dark),0 12px 22px -12px rgba(47,63,208,.55)}
+  .node:not(:last-child)::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;border-top:2px solid #9aa6bd;border-right:2px solid #9aa6bd;transform:translateY(-50%) rotate(45deg);z-index:2}
+  .node[aria-selected="true"]::before{content:"";position:absolute;left:50%;bottom:-22px;width:18px;height:18px;transform:translateX(-50%) rotate(45deg);background:#f6f8fc;border-left:1px solid #dde4ef;border-top:1px solid #dde4ef;z-index:3}
+  .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--up-soft);color:var(--up)}
+  .ico svg{width:20px;height:20px}
+  .node.changed .ico{background:var(--accent);color:#fff}
+  .node.waiting .ico{background:var(--wait-soft);color:var(--wait)}
+  .node.quiet .ico{background:#e9edf4;color:var(--muted)}
+  .nm{display:block;font-weight:650;color:var(--ink);font-size:15px;line-height:1.3;margin-top:10px}
+  .nm .s{display:none}
+  .out{display:block;font-size:14px;color:var(--text);margin-top:2px;min-height:2.9em}
+  .st{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:600}
+  .st .state{color:var(--up)}
+  .node.changed .st .state{color:var(--accent)} .node.waiting .st .state{color:var(--wait)} .node.quiet .st .state{color:var(--muted)}
+  .st .open{color:var(--accent);white-space:nowrap}
+  .node[aria-selected="true"] .st .open{color:var(--muted)}
+  .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--accent)}
+  .node[aria-selected="true"].playing .bar{animation:fill var(--dur,7s) linear forwards}
+  @keyframes fill{to{width:100%}}
+  .panel{margin-top:14px;position:relative}
+  .panel .kicker{font-size:14px;color:var(--muted);margin:0 0 4px}
+  .panel .lead{font-size:17px;color:var(--ink);margin:8px 0 0;max-width:62ch}
+  .two{display:grid;gap:8px 28px;grid-template-columns:minmax(0,1fr)}
+  @media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid #d6dde9;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:9px 16px;min-height:44px;border:1px solid #cfd7e4;background:#fff;color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 2px 0 #c9d1de}
+  .btn.go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 0 var(--accent-dark)}
+  .btn:active{transform:translateY(2px);box-shadow:none}
+  .btn[disabled]{opacity:.4;cursor:default}
+  .btn.sm{min-height:36px;padding:5px 12px;font-size:13px;font-weight:600;margin-top:10px;color:var(--accent);border-color:#c6cbf7}
+  .btn.sm[aria-expanded="true"]{background:var(--accent-soft)}
+  .proof{margin-top:10px;padding:12px;border-radius:10px;background:#f3f5f9;border:1px solid var(--line);font-size:13px;color:var(--text);min-width:0}
+  .proof p{margin:0 0 8px}
+  .proof p:last-child{margin-bottom:0}
+  .proof code{display:block;font:12px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--ink);overflow-wrap:anywhere;margin-bottom:8px}
+  .proof table{border-collapse:collapse;width:100%;margin-bottom:8px}
+  .proof th{text-align:left;font-weight:600;color:var(--muted);padding:4px 8px 4px 0;border-bottom:1px solid #d6dde9}
+  .proof td{padding:4px 8px 4px 0;border-bottom:1px solid #e3e8f0;color:var(--ink)}
+  .calls{margin:0;padding:0 0 0 2.6em;max-height:320px;overflow:auto}
+  .calls li{padding:2px 0}
+  .calls code{display:inline;margin:0}
+  .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.hit{background:var(--up-soft);color:var(--up)} .tag.miss{background:var(--down-soft);color:var(--down)}
+  .tip{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin:14px 0 0}
+  .tip::before{content:"i";flex:none;width:20px;height:20px;border-radius:50%;border:1px solid #c3cbd9;display:grid;place-items:center;font-size:12px;font-weight:700;font-style:italic;font-family:Georgia,serif;background:#fff}
+  .res{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .res li{background:#fff;border:1px solid #d3dae6;border-radius:12px;padding:10px 12px;min-width:0}
+  .res .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .res b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+  .res b a{color:inherit;text-decoration-color:#b9c2d3;text-underline-offset:3px}
+  .res .s{font-size:14px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .vol{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:13px;color:var(--muted);margin-top:8px}
+  .vol i{display:block;height:8px;border-radius:4px;background:#a6b0c3}
+  .vol i.after{background:var(--up)} .vol i.after.no{background:var(--down)}
+  .cal{display:grid;gap:14px}
+  .cal .t{display:flex;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap}
+  .cal .b{height:10px;border-radius:5px;background:#a6b0c3;margin-top:4px;min-width:3px}
+  .cal .b.h{background:var(--accent)}
+  .legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:10px}
+  .legend i{display:inline-block;width:18px;height:8px;border-radius:4px;background:#a6b0c3;margin-right:6px}
+  .legend i.h{background:var(--accent)}
+  .versus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+  .versus div{background:#fff;border:1px solid #d3dae6;border-radius:12px;padding:12px}
+  .versus b{display:block;font-size:26px;line-height:1.1;color:var(--ink);font-weight:700}
+  .versus span{font-size:13px;color:var(--muted)}
+  .post{border:1px solid #d3dae6;border-radius:14px;padding:14px;background:#fff;box-shadow:inset 0 2px 4px rgba(17,26,43,.06);margin-bottom:10px}
+  .post p{margin:0 0 10px;color:var(--ink);overflow-wrap:anywhere}
+  .post p:last-child{margin-bottom:0}
+  .fig{background:var(--up-soft);border-bottom:2px solid var(--up);padding:0 3px;border-radius:3px 3px 0 0;white-space:nowrap}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .after{margin-top:26px}
+  .next{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0 28px;grid-template-columns:minmax(0,1fr)}
+  @media(min-width:720px){.next{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  .next li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+  .next time{color:var(--muted);font-size:14px}
+  .q{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid #c3cbd9;background:#fff;color:var(--muted);font-size:12px;font-weight:700;padding:0;vertical-align:1px;margin-left:4px;position:relative}
+  .q::after{content:"";position:absolute;inset:-11px}
+  .q[aria-expanded="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pop{position:absolute;z-index:20;max-width:min(300px,calc(100vw - 24px));background:var(--ink);color:#fff;font-size:14px;line-height:1.45;padding:12px 14px;border-radius:12px;box-shadow:0 14px 30px -10px rgba(17,26,43,.5)}
+  .pop b{display:block;margin-bottom:2px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:calc(100vw - 32px)}
+  .attr{font-size:13px;color:var(--muted);margin:28px 0 0}
+  .trail{margin:8px 0 0;padding-left:1.4em;font-size:14px;color:var(--text)}
+  .trail li{padding:2px 0}
+  @media(max-width:760px){
+    .box{padding:16px}
+    .node .card{margin:0 3px;padding:8px 2px;text-align:center;border-radius:12px}
+    .ico{margin:0 auto}
+    .nm{font-size:12px;margin-top:6px}
+    .nm .l{display:none} .nm .s{display:inline}
+    .out,.st{display:none}
+    .node:not(:last-child)::after{display:none}
+    .node[aria-selected="true"]::before{bottom:-21px}
+    .nav .btn{flex:1;justify-content:center}
+    .nav .btn span.l{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.live i{animation:none}.node .card{transition:none}}
+
+  .game{max-width:560px}
+  .game .pool{font-size:19px;font-weight:650;color:var(--ink);margin:0}
+  .game .claim{margin:4px 0 0}
+  .game .agent{margin:12px 0 0}
+  .game .agent b{font-size:22px;color:var(--ink)}
+  .game .mine{font-size:52px;line-height:1;font-weight:700;color:var(--ink);margin:14px 0 2px}
+  .game input[type=range]{width:100%;height:34px;margin:8px 0 0;accent-color:var(--accent)}
+  .game .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .game .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .game .btn.big{background:var(--accent);color:#fff;border-color:var(--accent-dark);font-weight:650;padding:12px 18px;min-height:48px}
+  .game .msg{margin:12px 0 0;font-size:15px}
+  .game .msg.bad{color:var(--down);font-weight:600}
+  .players{border-collapse:collapse;width:100%;max-width:560px;margin-top:8px}
+  .players th,.players td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+  .players th{font-size:13px;color:var(--muted);font-weight:500}
+  .players td:last-child,.players th:last-child{text-align:right}
+  .players tr.you td{font-weight:700;color:var(--ink)}
+  .plain{margin:8px 0 0;padding-left:20px;max-width:64ch}
+  .plain li{margin:6px 0}
+  .sect{margin-top:30px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <span class="brand">Daily Move</span>
+    <nav class="where" aria-label="Pages"><a href="index.html">Last run</a><a href="record.html">Full record</a><a href="play.html" aria-current="page">Beat the agent</a></nav>
+  </div>
+
+  <h1>Beat the agent</h1>
+  <p style="max-width:64ch;margin:8px 0 18px">Give your own percentage on one of the agent's open forecasts. Your wallet writes it on Solana before the outcome, so nobody can change it afterwards, not even the agent's makers. Then the agent scores you against itself. No money, no prizes: only who was closer.</p>
+
+  <section class="box game" id="g">
+    <div id="g-none" hidden>
+      <p class="pool">No forecast is open to play right now.</p>
+      <p class="small">The agent makes new ones at five past every hour. Come back then.</p>
+    </div>
+    <div id="g-play" hidden>
+      <p class="small" id="g-until"></p>
+      <p class="pool" id="g-pool"></p>
+      <p class="claim" id="g-claim"></p>
+      <p class="agent">The agent says <b class="num" id="g-agent"></b></p>
+      <div id="g-pick">
+        <p class="mine num"><span id="g-pct">50</span>%</p>
+        <label class="small" for="g-slider">Your percentage that this comes true</label>
+        <input id="g-slider" type="range" min="1" max="99" value="50">
+        <div class="ends"><span>It will not happen</span><span>It will happen</span></div>
+        <div class="acts"><button class="btn big" id="g-lock">Lock it on Solana</button><button class="btn" id="g-next">Another forecast ›</button></div>
+        <div class="acts" id="g-wallets" hidden></div>
+        <p class="small" style="margin-top:10px">Your wallet asks you to approve one transaction. It carries your percentage and moves no money: you pay only the network fee, a fraction of a cent. On a phone, open this page in your wallet's own browser.</p>
+      </div>
+      <div id="g-locked" hidden>
+        <p class="mine num"><span id="g-mine"></span>%</p>
+        <p id="g-lockedtext"></p>
+        <div class="acts"><a class="btn" id="g-tx" rel="noopener" target="_blank">See it on Solana ›</a><button class="btn" id="g-another">Another forecast ›</button></div>
+      </div>
+      <p class="msg" id="g-msg" role="status" hidden></p>
+    </div>
+  </section>
+
+  <section class="sect" id="g-yours" hidden>
+    <h2>Your forecasts on this device</h2>
+    <ul class="plain" id="g-yourlist"></ul>
+  </section>
+
+  <section class="sect">
+    <h2>Who is beating the agent</h2>
+    <p class="small" style="margin-top:8px">Nobody has played yet. The first forecast locked on Solana opens the table.</p>
+  </section>
+
+  
+
+  <section class="sect">
+    <h2>The rules</h2>
+    <ul class="plain">
+      <li>One forecast per wallet on each of the agent's forecasts. The first one counts.</li>
+      <li>It counts only if Solana put it in a block before the forecast's period began. The agent holds itself to the same rule.</li>
+      <li>Closer means a smaller gap between the percentage and what happened: saying 80% on something that happened beats saying 68%.</li>
+      <li>The agent reads the new forecasts at five past every hour. Every forecast it counted is in <a href="plays.json">plays.json</a>, each with its Solana transaction.</li>
+      <li>There is nothing to win and nothing to pay beyond the network fee. The forecasts are about trading volume, never prices, and none of this is advice.</li>
+    </ul>
+  </section>
+
+  <p class="attr">Data powered by <a href="https://www.coingecko.com/en/api">Coingecko API</a> · On-chain data provided by <a href="https://www.geckoterminal.com">GeckoTerminal</a></p>
+  <p class="attr">Daily Move is an experiment. Its forecasts are about trading volume, never prices, and nothing here is advice to buy or sell. It asks for no account and collects no personal data; in the optional game, your own wallet writes your percentage on public Solana. <a href="https://github.com/daily-move/daily-move/blob/main/TERMS.md" rel="noopener">Terms</a> · <a href="https://github.com/daily-move/daily-move" rel="noopener">Code (MIT)</a></p>
+</main>
+<script type="application/json" id="game">{"agent":"J2AdWqg83bMGZ57FTxrPNfWHf1NDkJ7nCsEPQDoabw5D","rpc":["https://solana-rpc.publicnode.com"],"asOf":"2026-12-08T12:53:22.456Z","forecasts":[{"id":"2026-12-08 10:00 UTC:FFcYgSSgWHforA9rXXkA48p8YFoz8TSW85Jpo3CQHDyS:3h:r2","pool":"Buttcoin / SOL","claim":"This pool's volume in the hour from 2026-12-08 13:00 UTC is below half of its volume in the hour from 2026-12-08 10:00 UTC.","agentPct":78,"begins":1796734800000,"due":1796738400000},{"id":"2026-12-08 10:00 UTC:2y6PCqa4fEp3jLiFdan9jVMw7LSK8F3gwsTfy8p7traE:3h:r2","pool":"EMBER / MET","claim":"This pool's volume in the hour from 2026-12-08 13:00 UTC is below half of its volume in the hour from 2026-12-08 10:00 UTC.","agentPct":78,"begins":1796734800000,"due":1796738400000},{"id":"2026-12-08 10:00 UTC:B4VFURUHHzyt8YzBGBV9jiarBvjh1EbMAbRNBnNqaxUD:3h:r2","pool":"SI / NVDAx","claim":"This pool's volume in the hour from 2026-12-08 13:00 UTC is below half of its volume in the hour from 2026-12-08 10:00 UTC.","agentPct":68,"begins":1796734800000,"due":1796738400000},{"id":"2026-12-08 10:00 UTC:FnHWfV49ywCtGCDTyf34AVN8BiXxcgXUKqLctkrkP1gQ:3h:r2","pool":"JIMMY / SOL","claim":"This pool's volume in the hour from 2026-12-08 13:00 UTC is below half of its volume in the hour from 2026-12-08 10:00 UTC.","agentPct":68,"begins":1796734800000,"due":1796738400000},{"id":"2026-12-08 11:00 UTC:Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw:3h:r2","pool":"Fartcoin / SOL","claim":"This pool's volume in the hour from 2026-12-08 14:00 UTC is below half of its volume in the hour from 2026-12-08 11:00 UTC.","agentPct":78,"begins":1796738400000,"due":1796742000000},{"id":"2026-12-08 11:00 UTC:HnhpJPJgBG2KwniMTNW8cVBHvk1hFog3RC3kjnyc23tD:3h:r2","pool":"CARDS / USDC","claim":"This pool's volume in the hour from 2026-12-08 14:00 UTC is below half of its volume in the hour from 2026-12-08 11:00 UTC.","agentPct":68,"begins":1796738400000,"due":1796742000000},{"id":"2026-12-08 11:00 UTC:6qz7THwQvcjF3HyDGLuKaLBUk6EyJKeZXZMWLAeiwfjd:3h:r2","pool":"BP / USDC","claim":"This pool's volume in the hour from 2026-12-08 14:00 UTC is below half of its volume in the hour from 2026-12-08 11:00 UTC.","agentPct":68,"begins":1796738400000,"due":1796742000000},{"id":"2026-12-08 11:00 UTC:4w2cysotX6czaUGmmWg13hDpY4QEMG2CzeKYEQyK9Ama:3h:r2","pool":"TROLL / SOL","claim":"This pool's volume in the hour from 2026-12-08 14:00 UTC is below half of its volume in the hour from 2026-12-08 11:00 UTC.","agentPct":68,"begins":1796738400000,"due":1796742000000},{"id":"2026-12-08 11:00 UTC:7Hvt1uyg9c6N7oUMujfpmenswfM25zmZPLPe2XGFpAct:3h:r2","pool":"OPENAI / USDC","claim":"This pool's volume in the hour from 2026-12-08 14:00 UTC is below half of its volume in the hour from 2026-12-08 11:00 UTC.","agentPct":68,"begins":1796738400000,"due":1796742000000},{"id":"2026-12-08 11:00 UTC:EQp1nZgMJPkbvoYeCkrFpAUdhfzM65TvxtXdBc2BjGN5:3h:r2","pool":"QTC / USDC","claim":"This pool's volume in the hour from 2026-12-08 14:00 UTC is below half of its volume in the hour from 2026-12-08 11:00 UTC.","agentPct":68,"begins":1796738400000,"due":1796742000000},{"id":"2026-12-08 11:00 UTC:5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9:3h:r2","pool":"Bonk / SOL","claim":"This pool's volume in the hour from 2026-12-08 14:00 UTC is below half of its volume in the hour from 2026-12-08 11:00 UTC.","agentPct":68,"begins":1796738400000,"due":1796742000000},{"id":"2026-12-06:EQp1nZgMJPkbvoYeCkrFpAUdhfzM65TvxtXdBc2BjGN5:3d:r2","pool":"QTC / USDC","claim":"This pool's volume on 2026-12-09 is below half of its volume on 2026-12-06.","agentPct":41,"begins":1796774400000,"due":1796860800000},{"id":"2026-12-06:8ymFvPheU5TEyd7bqsDFJQKGVMrZUv4WnHPeTTNTBaSn:3d:r2","pool":"Slingoor / SOL","claim":"This pool's volume on 2026-12-09 is below half of its volume on 2026-12-06.","agentPct":41,"begins":1796774400000,"due":1796860800000},{"id":"2026-12-06:3qCiZdvg6GeU9jr3f57het9FDVuKej4zv5ZeJhmDmpXL:3d:r2","pool":"Pois / SOL","claim":"This pool's volume on 2026-12-09 is below half of its volume on 2026-12-06.","agentPct":41,"begins":1796774400000,"due":1796860800000},{"id":"2026-12-06:4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo:3d:r2","pool":"SQI / SOL","claim":"This pool's volume on 2026-12-09 is below half of its volume on 2026-12-06.","agentPct":41,"begins":1796774400000,"due":1796860800000},{"id":"2026-12-06:CN5L4sc6NJEHYGcLX2Rdz9qk4FgTdphJVLWgjNGGovYQ:3d:r2","pool":"QST / SOL","claim":"This pool's volume on 2026-12-09 is below half of its volume on 2026-12-06.","agentPct":40,"begins":1796774400000,"due":1796860800000},{"id":"2026-12-06:97U63t3nNboovws4FXwFxLwJzgJPrjHntQUppqR1mEFD:3d:r2","pool":"STRK / USDC","claim":"This pool's volume on 2026-12-09 is below half of its volume on 2026-12-06.","agentPct":40,"begins":1796774400000,"due":1796860800000},{"id":"2026-12-06:3bC2e2RxcfvF9oP22LvbaNsVwoS2T98q6ErCRoayQYdq:3d:r2","pool":"jellyjelly / SOL","claim":"This pool's volume on 2026-12-09 is below half of its volume on 2026-12-06.","agentPct":40,"begins":1796774400000,"due":1796860800000},{"id":"2026-12-06:69H1uWHi9PXV1rMizjRaqsAvTfLC28y8if9VGBRnEcDh:3d:r2","pool":"XMONEY / SOL","claim":"This pool's volume on 2026-12-09 is below half of its volume on 2026-12-06.","agentPct":40,"begins":1796774400000,"due":1796860800000},{"id":"2026-12-06:AqqQuXtFzNHrJ8vWfemRipANptDvviB42C3gf3nR3z9J:3d:r2","pool":"STRK / SOL","claim":"This pool's volume on 2026-12-09 is below half of its volume on 2026-12-06.","agentPct":40,"begins":1796774400000,"due":1796860800000},{"id":"2026-12-06:CmNhLREBrAe4h5AjXqmq9uYgX4nAcoGwiwA9GSdLpuL6:3d:r2","pool":"XMAS / AMZNx","claim":"This pool's volume on 2026-12-09 is below half of its volume on 2026-12-06.","agentPct":40,"begins":1796774400000,"due":1796860800000},{"id":"2026-12-07:EQp1nZgMJPkbvoYeCkrFpAUdhfzM65TvxtXdBc2BjGN5:3d:r2","pool":"QTC / USDC","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":41,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:98rpgVZgSevcqn312CnpebNnQtMJohtqJwHTe7FaGV6d:3d:r2","pool":"LAURA / WBTC","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":41,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:AqqQuXtFzNHrJ8vWfemRipANptDvviB42C3gf3nR3z9J:3d:r2","pool":"STRK / SOL","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":41,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg:3d:r2","pool":"STRK / USDC","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":41,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR:3d:r2","pool":"OPCAT / WBTC","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":41,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:97U63t3nNboovws4FXwFxLwJzgJPrjHntQUppqR1mEFD:3d:r2","pool":"STRK / USDC","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":41,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:2kL8RRToQjbs1n4oWzELA7G359Fmq4ADiMBrnzA8v8vj:3d:r2","pool":"FEPE / SOL","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":41,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:4VUMD27emZXk9Lek8D6dr25Z7zhGnWFQVEoDwgEnRbuC:3d:r2","pool":"BOPZOP / SOL","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":41,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc:3d:r2","pool":"FUNNY / SOL","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":41,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:3iGr3kuNGVheD9HAdx4hc4y9PhhJuNCi2GawTpT2jra6:3d:r2","pool":"duh / SOL","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":40,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:BUMh6YebpBvAh4by4oTGJUvzQ9CvH6dqPgrZvXFDMwC1:3d:r2","pool":"AgenC / SOL","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":40,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:6a3m2EgFFKfsFuQtP4LJJXPcAe3TQYXNyHUjjZpUxYgd:3d:r2","pool":"JLP / SOL","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":40,"begins":1796860800000,"due":1796947200000},{"id":"2026-12-07:A17Ssu23iAdcwLx5YkZ7QxpgdLptpcsegfL9dBZJPhx2:3d:r2","pool":"ETCHY / WBTC","claim":"This pool's volume on 2026-12-10 is below half of its volume on 2026-12-07.","agentPct":40,"begins":1796860800000,"due":1796947200000}],"known":{}}</script>
+<script>// The game, in the reader's browser. No library: a player's transaction is small enough to build here,
+// and the tests check that these bytes are the ones src/play.ts builds.
+//
+// It talks to the reader's own wallet through the Wallet Standard (Phantom, Solflare, Backpack and others
+// announce themselves that way). The wallet shows the transaction and the reader approves it or not.
+// Nothing is sent anywhere else, and what the reader locked is remembered only in this browser.
+(function (root) {
+  "use strict";
+  var ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  var MEMO_PROGRAM = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
+  var CHAIN = "solana:mainnet";
+
+  function base58(bytes) {
+    var value = 0n, text = "", i;
+    for (i = 0; i < bytes.length; i++) value = value * 256n + BigInt(bytes[i]);
+    for (; value > 0n; value /= 58n) text = ALPHABET[Number(value % 58n)] + text;
+    for (i = 0; i < bytes.length && bytes[i] === 0; i++) text = "1" + text;
+    return text;
+  }
+  function unbase58(text) {
+    var value = 0n, bytes = [], i;
+    for (i = 0; i < text.length; i++) {
+      var digit = ALPHABET.indexOf(text[i]);
+      if (digit < 0) throw new Error("Not base58");
+      value = value * 58n + BigInt(digit);
+    }
+    for (; value > 0n; value /= 256n) bytes.unshift(Number(value % 256n));
+    for (i = 0; i < text.length && text[i] === "1"; i++) bytes.unshift(0);
+    return bytes;
+  }
+  function compact(n) {
+    var out = [];
+    for (;;) {
+      var byte = n & 0x7f;
+      n >>= 7;
+      if (n === 0) { out.push(byte); return out; }
+      out.push(byte | 0x80);
+    }
+  }
+  function memoFor(id, pct) { return "daily-move play 1 " + pct + " " + id; }
+  // The same bytes as playMessage in src/play.ts: a memo signed by the player, and a transfer of zero lamports to the agent.
+  function playMessage(payer, agent, blockhash, memo) {
+    var data = Array.from(new TextEncoder().encode(memo));
+    var zeros = new Array(32).fill(0);
+    return Uint8Array.from([1, 0, 2].concat(
+      compact(4), unbase58(payer), unbase58(agent), zeros, unbase58(MEMO_PROGRAM),
+      unbase58(blockhash),
+      compact(2),
+      [3], compact(1), [0], compact(data.length), data,
+      [2], compact(2), [0, 1], compact(12), [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ));
+  }
+  // One empty place for the signature, then the message: the wallet fills the place in.
+  function unsigned(message) {
+    return Uint8Array.from(compact(1).concat(new Array(64).fill(0), Array.from(message)));
+  }
+  root.DailyMoveGame = { base58: base58, unbase58: unbase58, memoFor: memoFor, playMessage: playMessage, unsigned: unsigned };
+  if (typeof document === "undefined" || !document.getElementById("game")) return;
+
+  var data = JSON.parse(document.getElementById("game").textContent);
+  var $ = function (id) { return document.getElementById(id); };
+  var MARGIN = 2 * 60000; // a forecast is offered only while there is time to get it on Solana
+  var KEY = "daily-move-plays";
+  var index = 0, busy = false;
+
+  // ---------- what this browser remembers ----------
+  function mine() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+  function remember(entry) { try { localStorage.setItem(KEY, JSON.stringify(mine().concat([entry]).slice(-50))); } catch (e) {} }
+  function lockedOn(id) { return mine().filter(function (p) { return p.id === id; })[0] || null; }
+
+  // ---------- the forecasts ----------
+  function open() { return data.forecasts.filter(function (f) { return f.begins - Date.now() > MARGIN; }); }
+  function hhmm(ms) { return new Date(ms).toISOString().slice(11, 16) + " UTC"; }
+  function say(text, bad) { var m = $("g-msg"); m.hidden = !text; m.textContent = text || ""; m.className = bad ? "msg bad" : "msg"; }
+  function show() {
+    var list = open();
+    $("g-none").hidden = list.length > 0; $("g-play").hidden = list.length === 0;
+    if (!list.length) return;
+    var f = list[index % list.length], locked = lockedOn(f.id);
+    $("g-pool").textContent = f.pool; $("g-claim").textContent = f.claim; $("g-agent").textContent = f.agentPct + "%";
+    $("g-until").textContent = "Open to play until " + hhmm(f.begins) + " · checked after " + hhmm(f.due) + (list.length > 1 ? " · " + list.length + " forecasts open" : "");
+    $("g-pick").hidden = !!locked; $("g-locked").hidden = !locked;
+    $("g-next").hidden = $("g-another").hidden = list.length < 2;
+    $("g-wallets").hidden = true;
+    if (locked) {
+      $("g-mine").textContent = locked.pct;
+      $("g-lockedtext").textContent = "Locked on Solana by wallet " + locked.wallet.slice(0, 4) + "…" + locked.wallet.slice(-4) + ". It joins the table after the agent's next run, at five past the hour, and is scored after " + hhmm(f.due) + ".";
+      $("g-tx").href = "https://solscan.io/tx/" + locked.signature;
+    }
+    return f;
+  }
+  function yours() {
+    var list = mine().slice().reverse(), box = $("g-yourlist");
+    $("g-yours").hidden = list.length === 0; box.textContent = "";
+    var words = { open: "on the table, waiting for the outcome", closer: "checked: you were closer than the agent", further: "checked: the agent was closer", level: "checked: a draw with the agent" };
+    list.forEach(function (p) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      var state = words[data.known[p.signature]] || (Date.parse(data.asOf) - p.at > 2 * 3600000 ? "not counted: it reached Solana after the period began, or was a second forecast on the same one" : "waiting for the agent's next run");
+      li.textContent = p.pool + ": you said " + p.pct + "%, the agent said " + p.agentPct + "%. " + state.charAt(0).toUpperCase() + state.slice(1) + ". ";
+      a.href = "https://solscan.io/tx/" + p.signature; a.rel = "noopener"; a.target = "_blank"; a.textContent = "Transaction";
+      li.appendChild(a); box.appendChild(li);
+    });
+    var wallets = list.map(function (p) { return p.wallet; });
+    document.querySelectorAll("tr[data-wallet]").forEach(function (row) { if (wallets.indexOf(row.dataset.wallet) >= 0) row.className = "you"; });
+  }
+
+  // ---------- the wallet ----------
+  var wallets = [];
+  function usable(w) { return w && w.features && w.features["standard:connect"] && w.features["solana:signAndSendTransaction"]; }
+  var api = { register: function () { for (var i = 0; i < arguments.length; i++) if (usable(arguments[i]) && wallets.indexOf(arguments[i]) < 0) wallets.push(arguments[i]); return function () {}; } };
+  window.addEventListener("wallet-standard:register-wallet", function (event) { try { event.detail(api); } catch (e) {} });
+  try { window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: api })); } catch (e) {}
+
+  function rpc(method, params) {
+    var urls = data.rpc.slice();
+    function attempt() {
+      var url = urls.shift();
+      return fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, params: params }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (!j.result) throw new Error("no answer"); return j.result; })
+        .catch(function (e) { if (urls.length) return attempt(); throw e; });
+    }
+    return attempt();
+  }
+
+  function lock(wallet) {
+    var f = show(), pct = Number($("g-slider").value);
+    if (!f || busy) return;
+    busy = true; $("g-lock").disabled = true; $("g-wallets").hidden = true;
+    say("Waiting for your wallet…");
+    var account;
+    wallet.features["standard:connect"].connect()
+      .then(function (connected) {
+        var accounts = (connected && connected.accounts) || wallet.accounts || [];
+        account = accounts.filter(function (a) { return (a.chains || []).indexOf(CHAIN) >= 0; })[0] || accounts[0];
+        if (!account) throw new Error("the wallet gave no account");
+        return rpc("getLatestBlockhash", [{ commitment: "finalized" }]);
+      })
+      .then(function (latest) {
+        if (f.begins - Date.now() < 30000) throw new Error("this forecast's period is about to begin; pick another");
+        var tx = unsigned(playMessage(account.address, data.agent, latest.value.blockhash, memoFor(f.id, pct)));
+        say("Approve the transaction in your wallet. It moves no money.");
+        return wallet.features["solana:signAndSendTransaction"].signAndSendTransaction({ account: account, chain: CHAIN, transaction: tx });
+      })
+      .then(function (out) {
+        var signature = base58((out[0] || out).signature);
+        remember({ id: f.id, pool: f.pool, pct: pct, agentPct: f.agentPct, wallet: account.address, signature: signature, at: Date.now() });
+        say(""); show(); yours();
+      })
+      .catch(function (e) { say("Nothing was locked: " + String((e && e.message) || e).slice(0, 140) + ".", true); })
+      .then(function () { busy = false; $("g-lock").disabled = false; });
+  }
+
+  $("g-slider").oninput = function () { $("g-pct").textContent = $("g-slider").value; };
+  $("g-next").onclick = $("g-another").onclick = function () { index++; say(""); show(); };
+  $("g-lock").onclick = function () {
+    if (!wallets.length) {
+      var box = $("g-msg"); say("No Solana wallet was found in this browser. Install Phantom, Solflare or Backpack, or on a phone ");
+      var a = document.createElement("a"); a.href = "https://phantom.app/ul/browse/" + encodeURIComponent(location.href) + "?ref=" + encodeURIComponent(location.origin); a.textContent = "open this page in Phantom";
+      box.appendChild(a); box.appendChild(document.createTextNode("."));
+      return;
+    }
+    if (wallets.length === 1) { lock(wallets[0]); return; }
+    var choose = $("g-wallets"); choose.textContent = ""; choose.hidden = false;
+    wallets.forEach(function (w) {
+      var b = document.createElement("button"); b.className = "btn"; b.textContent = "Use " + String(w.name || "wallet").slice(0, 30); b.onclick = function () { lock(w); };
+      choose.appendChild(b);
+    });
+  };
+  show(); yours();
+  setInterval(function () { if (!busy) show(); }, 60000);
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+</body>
+</html>
