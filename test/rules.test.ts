@@ -180,7 +180,7 @@ test("the seal: each run seals what it added, and a changed forecast breaks it",
   // Settling a forecast adds the outcome and leaves the seal whole.
   ledger[0].status = "hit";
   ledger[0].resolvedAt = "2026-12-06T20:05:00.000Z";
-  assert.deepEqual({ ...checkChain(chain, ledger), head: null }, { seals: 2, covered: 3, unsealed: 0, intact: true, brokenAt: null, head: null, since: "2026-12-06T19:06:00.000Z" });
+  assert.deepEqual({ ...checkChain(chain, ledger), head: null }, { seals: 2, covered: 3, unsealed: 0, intact: true, brokenAt: null, head: null, since: "2026-12-06T19:06:00.000Z", waiting: 0 });
 
   // Changing what was said does not.
   const raised = ledger.map((f) => (f.id === "a" ? { ...f, probabilityPct: 95 } : f));

@@ -82,6 +82,7 @@ The writing model is reached in one of two ways. With `ANTHROPIC_API_KEY` set, t
 - The lead is small and may be luck: the record page shows the range, and it has included zero. So far only the hour-by-hour forecasts are ahead of a plain guess; the six-hour and daily ones are behind.
 - The first forecasts (made before 19:00 UTC on 6 Dec 2026) judged periods that were still running and stated the raw learned rate. An independent review found that, the rules were changed, and both sets stay on the record, scored separately.
 - An hour with no candle is read as no trading. For a pool the API stopped covering this would count as a fall.
+- On 8 Dec 2026, from 01:07 to about 02:35 UTC, the record page wrongly said its seals did not match. The model had given its second opinion to two forecasts that were sealed an hour earlier, and the check was hashing that opinion into the old seal. The forecasts themselves had not changed, and the three fingerprints on Solana are untouched. Since then a second opinion given after its forecast was sealed is sealed by the run that gives it (`src/chain.ts`).
 - A stamp proves the record has not changed since that stamp. It says nothing about forecasts made before the first stamp, and the hours between a run and its stamp are covered only by the seal.
 - Forecasts made before 13:00 UTC on 6 Dec 2026 have no saved run file, and the proof rows of the first 70 checked forecasts were added after the check.
 - It runs on one computer, on a Windows scheduled task. If the computer is off, it misses the hour and says so on the page.

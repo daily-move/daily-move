@@ -137,7 +137,7 @@ export function renderRecord(input: RecordInput): string {
       ? "<p>The record is not sealed yet. The first seal is made on the agent's next run.</p>"
       : `<p><span class="tag ${seal.intact ? "hit" : "miss"}">${seal.intact ? "✓ Seals match" : "✕ Seals do not match"}</span> ${
           seal.intact
-            ? `Every run seals the forecasts it adds with a fingerprint that depends on all the earlier ones. When this page was built, all ${plural(seal.seals, "seal")} were recomputed from the record and matched (${plural(seal.covered, "forecast")} sealed${seal.unsealed ? `, ${count(seal.unsealed)} waiting for the next run` : ""}).`
+            ? `Every run seals the forecasts it adds with a fingerprint that depends on all the earlier ones. When this page was built, all ${plural(seal.seals, "seal")} were recomputed from the record and matched (${plural(seal.covered, "forecast")} sealed${seal.unsealed ? `, ${count(seal.unsealed)} waiting for the next run` : ""}${seal.waiting ? `; ${plural(seal.waiting, "second opinion")} given after ${seal.waiting === 1 ? "its forecast was" : "their forecasts were"} sealed ${seal.waiting === 1 ? "waits" : "wait"} for the next run's seal` : ""}).`
             : `A forecast sealed on or before ${stamp(seal.brokenAt as string)} no longer matches its seal. Something in the record was changed.`
         }</p>
         <p class="small">Latest fingerprint: <code>${esc(seal.head)}</code></p>

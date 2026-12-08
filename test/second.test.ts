@@ -91,6 +91,37 @@ test("the second opinion is sealed with the forecast, and old seals are untouche
   assert.equal(checkChain(chain, ledger).intact, false);
 });
 
+test("a second opinion given after its forecast was sealed leaves the old seal alone and is sealed by the next run", () => {
+  // What happened on 8 Dec 2026: a forecast sealed at 00:08 got its second opinion at 01:07, and the old seal stopped matching.
+  const early = forecast({ id: "EARLY" });
+  const chain = [extendChain([], [early], "2026-12-08T00:08:00.000Z")!];
+  const head = chain[0].hash;
+  early.second = { pct: 45, reason: "r", at: "2026-12-08T01:07:00.000Z" };
+  const ledger = [early, forecast({ id: "NEW" })];
+  assert.equal(checkChain(chain, ledger).intact, true, "the old seal still matches");
+  assert.equal(checkChain(chain, ledger).waiting, 1);
+
+  const next = extendChain(chain, ledger, "2026-12-08T01:08:00.000Z")!;
+  assert.deepEqual(next.seconds, ["EARLY"]);
+  assert.equal(chain[0].hash, head);
+  assert.deepEqual({ intact: checkChain(chain, ledger).intact, waiting: checkChain(chain, ledger).waiting }, { intact: true, waiting: 0 });
+
+  // From then on that opinion cannot be changed or removed without breaking the seal that carries it.
+  early.second.pct = 80;
+  assert.equal(checkChain(chain, ledger).brokenAt, "2026-12-08T01:08:00.000Z");
+  early.second = undefined;
+  assert.equal(checkChain(chain, ledger).intact, false);
+
+  // An hour with no new forecast still seals a late opinion, and seals nothing when there is nothing.
+  const quiet = [forecast({ id: "Q" })];
+  const quietChain = [extendChain([], quiet, "2026-12-08T00:08:00.000Z")!];
+  assert.equal(extendChain(quietChain, quiet, "2026-12-08T01:08:00.000Z"), null);
+  quiet[0].second = { pct: 50, reason: "r", at: "2026-12-08T02:07:00.000Z" };
+  const only = extendChain(quietChain, quiet, "2026-12-08T02:08:00.000Z")!;
+  assert.deepEqual({ upTo: only.upTo, seconds: only.seconds }, { upTo: 1, seconds: ["Q"] });
+  assert.equal(checkChain(quietChain, quiet).intact, true);
+});
+
 test("the model is scored against the statistics on the same forecasts, and the page says who is closer", () => {
   assert.equal(secondBlock([forecast({ id: "none" })]), "");
   const waiting = [forecast({ id: "w", second: { pct: 50, reason: "r", at: AT } })];
