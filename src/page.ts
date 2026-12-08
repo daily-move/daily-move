@@ -11,6 +11,7 @@ import { figuresIn, POST_LIMIT } from "./card.ts";
 import { calibration, dueAt, publicRequest, readLedger, score, standings, underCurrentRules, underFirstRules, type Bucket, type Score, type Standing } from "./ledger.ts";
 import { grainOf, horizonLabelOf, baseLabelOf, isoDay, isoHour, type Forecast } from "./patterns.ts";
 import type { Call } from "./coingecko.ts";
+import { searchBlock } from "./search.ts";
 import type { Run, RunStats } from "./run.ts";
 
 export interface Decision {
@@ -195,7 +196,7 @@ export function watchBlock(ledger: Forecast[], now: Date): string {
   if (list.length === 0) return "";
   return `<section class="box" style="margin-top:18px">
     <h2>What it is waiting to see</h2>
-    <p class="small" style="margin:6px 0 12px">The ${list.length === 1 ? "open forecast" : `${list.length} open forecasts`} it is most sure of, for periods that are not over yet. Each will be checked and scored like every other, hit or miss.</p>
+    <p class="small" style="margin:6px 0 12px">The ${list.length === 1 ? "open forecast" : `${list.length} open forecasts`} it is most sure of, for periods that are not over yet. Each will be checked and scored like every other, hit or miss. Why volume: the people who put money in a pool are paid from its trading fees, and fees follow volume.</p>
     <ul class="res">${list
       .map(
         (f) =>
@@ -203,6 +204,7 @@ export function watchBlock(ledger: Forecast[], now: Date): string {
       )
       .join("")}</ul>
     <div class="acts"><button class="btn" data-copy="${esc(watchText(list, now))}">Copy as text</button></div>
+    ${searchBlock(ledger, now)}
     ${tip("These are about trading volume, never about price. They are not advice to buy or sell.")}
   </section>`;
 }
