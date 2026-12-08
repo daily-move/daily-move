@@ -10,7 +10,7 @@ import { collect, type Snapshot } from "./collect.ts";
 import { find, reportFinding, type Finding } from "./find.ts";
 import { readHistory } from "./history.ts";
 import { investigate, investigateWithClaude, type Investigator } from "./investigate.ts";
-import { keepDiary, liveRecord, readDiary, readLedger, record, resolve, retiredKeys, score, underCurrentRules, writeDiary, writeLedger, type DiaryEntry, type Score } from "./ledger.ts";
+import { keepDiary, liveRecord, pausedSpeeds, readDiary, readLedger, record, resolve, retiredKeys, score, underCurrentRules, writeDiary, writeLedger, type DiaryEntry, type Score } from "./ledger.ts";
 import { forecastsFor, holding, learn, toBlocks, type Forecast, type Learned } from "./patterns.ts";
 import { askClaude, userMessage, write, type Ask } from "./write.ts";
 import { buildPage, judgedOf } from "./page.ts";
@@ -91,6 +91,8 @@ export async function runOnce(brief: Brief, client: Coingecko, ask: Ask, now = (
   // The forecasts it has just settled become stories of their own: "I said this, here is what happened."
   const reports: Finding[] = memory
     ? settled
+        // The post quotes the score under the current rules, so it tells of a forecast that counts toward it.
+        .filter((forecast) => judgedOf(memory.ledger).judged.includes(forecast))
         .map((forecast) => reportFinding(forecast, score(judgedOf(memory.ledger).judged)))
         .filter((finding): finding is Finding => finding !== null)
         .sort((a, b) => b.strength - a.strength)
@@ -107,7 +109,7 @@ export async function runOnce(brief: Brief, client: Coingecko, ask: Ask, now = (
     for (const entry of diary) steps.push(`Changed its mind: ${entry.text}`);
   }
   if (memory?.learned) {
-    const retired = retiredKeys(judged(memory.ledger));
+    const retired = new Set([...retiredKeys(judged(memory.ledger)), ...pausedSpeeds(judged(memory.ledger), memory.diary ?? [])]);
     const live = rules === 2 ? liveRecord(memory.ledger) : undefined;
     for (const pool of snapshot.pools) {
       if (!pool.daily) continue;

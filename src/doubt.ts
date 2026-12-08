@@ -77,14 +77,14 @@ const signed = (skill: number) => {
   return pct === 0 ? "0%" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
 };
 
-export function doubtBlock(judged: Forecast[]): string {
+export function doubtBlock(judged: Forecast[], stopped: ReadonlySet<string> = new Set()): string {
   const range = rangeOf(judged);
   const speeds = bySpeed(judged);
   if (!range && speeds.length === 0) return "";
   const line = (speed: Speed) =>
     speed.score.skill === null || speed.score.settled < MIN_TO_SCORE
       ? `<li>${speed.name}: only ${plural(speed.score.settled, "forecast")} checked, too few to score.</li>`
-      : `<li>${speed.name}: <b class="num">${signed(speed.score.skill)}</b> against a plain guess, over ${plural(speed.score.settled, "forecast")}.</li>`;
+      : `<li>${speed.name}: <b class="num">${signed(speed.score.skill)}</b> against a plain guess, over ${plural(speed.score.settled, "forecast")}.${stopped.has(`speed:${speed.id}`) ? " The agent has stopped forecasting at this speed." : ""}</li>`;
   return `<h2 class="h">How sure is this score?</h2>
       ${
         range

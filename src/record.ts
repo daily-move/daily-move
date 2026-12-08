@@ -9,7 +9,7 @@ import { checkChain, readChain, type Seal } from "./chain.ts";
 import { explorerLink, readStamps, type Stamp } from "./solana.ts";
 import { secondBlock } from "./second.ts";
 import { doubtBlock, lateLine, stampedBlock } from "./doubt.ts";
-import { calibration, dueAt, readDiary, readLedger, score, standings, type DiaryEntry } from "./ledger.ts";
+import { calibration, dueAt, pausedSpeeds, readDiary, readLedger, score, standings, type DiaryEntry } from "./ledger.ts";
 import { CSS, FILE_LINKS, HELP_SCRIPT, calibrationBars, clock, count, dayOf, esc, help, money, earlierLine, judgedOf, meter, pagesNav, plural, poolLink, proofBlock, rivalBlock, standingRow, TERMS_LINE, tip, verdictOf, type Links } from "./page.ts";
 import { RULES, baseLabelOf, type Forecast } from "./patterns.ts";
 
@@ -113,7 +113,7 @@ export function renderRecord(input: RecordInput): string {
 
   ${rivalBlock(total) ? `<section class="part"><div class="box">${rivalBlock(total)}</div></section>` : ""}
 
-  ${doubtBlock(judged) ? `<section class="part"><div class="box">${doubtBlock(judged)}</div></section>` : ""}
+  ${doubtBlock(judged) ? `<section class="part"><div class="box">${doubtBlock(judged, pausedSpeeds(judged, diary))}</div></section>` : ""}
 
   ${secondBlock(ledger) ? `<section class="part"><div class="box">${secondBlock(ledger)}</div></section>` : ""}
 

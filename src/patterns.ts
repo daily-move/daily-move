@@ -538,6 +538,7 @@ export function forecastsFor(pool: PoolHistory, learned: Learned, now: string, r
   const scopes = new Map(QUESTIONS.map((q) => [q.id, q]));
   const best = new Map<string, Forecast>();
   for (const grain of GRAINS) {
+    if (strict && retired.has(`speed:${grain.id}`)) continue; // the agent stopped forecasting at this speed
     const periods = periodsOf(pool, grain);
     const nowSeconds = Math.floor(Date.parse(now) / 1000);
     const running = startOf(nowSeconds, grain);

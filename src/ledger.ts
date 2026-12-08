@@ -323,6 +323,56 @@ export function keepDiary(diary: DiaryEntry[], learned: Learned | null, ledger: 
       text: `Retired a pattern because its live forecasts kept missing: ${standing.hits} of ${standing.settled} came true, where the agent had stated about ${standing.statedPct}%. Pattern: ${standing.pattern.label}.`,
     });
   }
+  for (const key of pausedSpeeds(ledger, diary)) {
+    if (sinceRules.has(key)) continue;
+    const speed = speedStandings(ledger).find((s) => speedKey(s.id) === key);
+    if (!speed || speed.score.skill === null) continue;
+    added.push({
+      date: today,
+      kind: "retired",
+      key,
+      text: `Stopped forecasting ${SPEED_NAMES[speed.id]}: over ${speed.score.settled} checked forecasts its percentages were ${Math.round(Math.abs(speed.score.skill) * 100)}% further from what happened than a plain guess. Those forecasts stay on the record and in the score.`,
+    });
+  }
   diary.push(...added);
   return added;
+}
+
+// ---------- speeds: the agent stops forecasting at a speed where it is behind a plain guess ----------
+
+export const PAUSE = {
+  minSettled: 20, // checked forecasts at a speed before it can be judged
+  behind: 0.05, // stopped when its score is this far below a plain guess
+};
+
+export const SPEED_NAMES: Record<string, string> = { "1h": "hour by hour", "6h": "in six-hour blocks", day: "day by day" };
+export const speedKey = (id: string) => `speed:${id}`;
+
+export interface SpeedStanding {
+  id: string;
+  score: Score;
+  behind: boolean;
+}
+
+export function speedStandings(ledger: Forecast[]): SpeedStanding[] {
+  return Object.keys(SPEED_NAMES).map((id) => {
+    const total = score(ledger.filter((f) => grainIdOf(f) === id));
+    return { id, score: total, behind: total.skill !== null && total.settled >= PAUSE.minSettled && total.skill < -PAUSE.behind };
+  });
+}
+
+/**
+ * The speeds the agent no longer forecasts at, as keys ("speed:6h"). A stop sticks: it is read back from the diary.
+ * The worst speed goes first, and the last speed standing is never stopped: an agent that says nothing cannot be checked.
+ */
+export function pausedSpeeds(ledger: Forecast[], diary: DiaryEntry[]): Set<string> {
+  const since = diary.slice(diary.findLastIndex((entry) => entry.kind === "changed") + 1);
+  const paused = new Set(since.filter((entry) => entry.kind === "retired" && entry.key.startsWith("speed:")).map((entry) => entry.key));
+  const standing = speedStandings(ledger);
+  const behind = standing.filter((s) => s.behind && !paused.has(speedKey(s.id))).sort((a, b) => (a.score.skill as number) - (b.score.skill as number));
+  for (const speed of behind) {
+    if (paused.size >= standing.length - 1) break;
+    paused.add(speedKey(speed.id));
+  }
+  return paused;
 }

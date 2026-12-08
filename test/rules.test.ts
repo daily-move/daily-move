@@ -62,6 +62,13 @@ test("current rules: a forecast is only about a period that has not begun", () =
   assert.ok(made.every((f) => (f.checkStart ?? 0) * 1000 > Date.parse(f.madeAt)));
 });
 
+test("current rules: a speed the agent stopped makes no forecasts", () => {
+  const learned = learn(hourWorld(), NOW);
+  const pool = quietThenBurst("DONE", RUNNING - HOUR);
+  assert.ok(forecastsFor(pool, learned, NOW, new Set(), NONE).some((f) => f.grain === "1h"));
+  assert.equal(forecastsFor(pool, learned, NOW, new Set(["speed:1h"]), NONE).filter((f) => f.grain === "1h").length, 0);
+});
+
 test("current rules: one forecast per pool and speed, where the first rules made one per horizon", () => {
   const learned = learn(hourWorld(), NOW);
   const pool = quietThenBurst("DONE", RUNNING - HOUR);

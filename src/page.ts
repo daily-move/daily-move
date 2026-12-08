@@ -336,7 +336,7 @@ function mindStep(run: Run, ledger: Forecast[], stats: RunStats): Step {
     icon: "turn",
     name: changed ? "Changed its mind" : "Kept its patterns",
     short: "Learned",
-    outcome: changed ? (run.diary.some((e) => e.kind === "retired") ? "Dropped a pattern that kept missing" : `${plural(run.diary.length, "change")} to what it trusts`) : "No change this hour",
+    outcome: changed ? (run.diary.some((e) => e.kind === "retired" && e.key.startsWith("speed:")) ? "Stopped a speed where it was behind" : run.diary.some((e) => e.kind === "retired") ? "Dropped a pattern that kept missing" : `${plural(run.diary.length, "change")} to what it trusts`) : "No change this hour",
     state: changed ? "● New" : "✓ Done",
     title: `${changed ? "It changed which patterns it trusts." : "It kept the patterns it trusts."}${help("pattern", "What is a pattern?")}`,
     body: `${run.diary.map((entry) => `<p class="lead">${esc(entry.text)}</p>`).join("")}
