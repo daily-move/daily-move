@@ -17,9 +17,10 @@ import { buildPage, judgedOf } from "./page.ts";
 import { buildRecord } from "./record.ts";
 import { extendChain, readChain, writeChain } from "./chain.ts";
 import { readStamps, readWallet, rpcOver, stampRecord, writeStamps } from "./solana.ts";
-import { askClaudeCode, claudePath, investigateWithClaudeCode } from "./claude-code.ts";
+import { askClaudeCode, askClaudeCodeFor, claudePath, investigateWithClaudeCode } from "./claude-code.ts";
 import { isSetUp, publish } from "./publish.ts";
 import { writeApi } from "./api.ts";
+import { OPINION_SCHEMA, secondOpinions, type Opine } from "./second.ts";
 
 /** The counts behind the step lines, kept apart so the page does not have to read them out of sentences. */
 export interface RunStats {
@@ -58,11 +59,12 @@ export interface RunOptions {
   poolsWithHistory?: number; // how many pools get their daily history read, and so can get a forecast
   pages?: number; // pages of trending pools to read, 20 pools each
   investigator?: Investigator; // lets the model look closer before the card is written
+  opine?: Opine; // lets the model state its own percentage on the forecasts it looked closer at; scored apart
   rules?: 1 | 2; // 2: the rules of 6 Dec 2026, 19:00 UTC (finished periods, cautious percentages). Default 1, as the first forecasts were made.
 }
 
 export async function runOnce(brief: Brief, client: Coingecko, ask: Ask, now = () => new Date(), memory: Memory | null = null, options: RunOptions | number = {}): Promise<Run> {
-  const { poolsWithHistory = 5, pages = 1, investigator = undefined, rules = 1 } = typeof options === "number" ? { poolsWithHistory: options } : options;
+  const { poolsWithHistory = 5, pages = 1, investigator = undefined, opine = undefined, rules = 1 } = typeof options === "number" ? { poolsWithHistory: options } : options;
   // Under the current rules only forecasts made under them say how a pattern is doing.
   const judged = (ledger: Forecast[]) => (rules === 2 ? underCurrentRules(ledger) : ledger);
   const startedAt = now().toISOString();
@@ -133,6 +135,9 @@ export async function runOnce(brief: Brief, client: Coingecko, ask: Ask, now = (
     }
   }
 
+  // Then the model may state its own percentage on the newest forecasts of the pools it knows most about.
+  if (opine && memory) steps.push(...(await secondOpinions(findings, memory.ledger, snapshot, opine, now().toISOString())));
+
   const written = await write(brief, findings, snapshot, ask);
   written.attempts.forEach((attempt, i) => {
     steps.push(
@@ -198,6 +203,8 @@ if (isMain) {
     poolsWithHistory: Number(process.env.DAILY_MOVE_POOLS_WITH_HISTORY ?? (wide ? 100 : 20)),
     pages: Number(process.env.DAILY_MOVE_PAGES ?? (wide ? 5 : 1)),
     investigator: claude ? investigateWithClaudeCode({ path: claude }) : investigateWithClaude(),
+    // Through Claude Code only: the API-key route has not been tried with this question.
+    opine: claude ? (system, user) => askClaudeCodeFor({ path: claude }, system, user, OPINION_SCHEMA) : undefined,
     rules: 2,
   });
   if (rulesAreNew) {

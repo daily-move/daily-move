@@ -19,7 +19,7 @@ export interface Seal {
 }
 
 /** The parts of a forecast that must never change. The outcome and its proof are added later and are not sealed. */
-export const sealed = (f: Forecast) => [f.id, f.pool.address, f.madeAt, f.day, f.checkDay, f.pattern.id, f.probabilityPct, f.basePct, f.statement].join("|");
+export const sealed = (f: Forecast) => [f.id, f.pool.address, f.madeAt, f.day, f.checkDay, f.pattern.id, f.probabilityPct, f.basePct, f.statement].join("|") + (f.second ? `|second:${f.second.pct}` : "");
 
 const hashOf = (previous: string, forecasts: Forecast[]) => createHash("sha256").update([previous, ...forecasts.map(sealed)].join("\n")).digest("hex");
 

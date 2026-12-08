@@ -183,7 +183,7 @@ export function watchList(ledger: Forecast[], now: Date, size = 3): Forecast[] {
 export function watchText(list: Forecast[], now: Date): string {
   return [
     `Daily Move, volume watch (${dayOf(now)}, ${clock(now)}):`,
-    ...list.map((f, i) => `${i + 1}. ${f.pool.name}: ${f.statement} Checked after ${clock(new Date(dueAt(f)))}.`),
+    ...list.map((f, i) => `${i + 1}. ${f.pool.name}: ${f.statement} Checked after ${dayOf(new Date(dueAt(f)))}, ${clock(new Date(dueAt(f)))}.`),
     "Forecasts about trading volume, not prices, and not advice. Each one is checked afterwards; misses stay on the record:",
     RECORD_LINK,
   ].join("\n");
@@ -199,7 +199,7 @@ export function watchBlock(ledger: Forecast[], now: Date): string {
     <ul class="res">${list
       .map(
         (f) =>
-          `<li><div class="hd"><b><a href="${esc(f.pool.link)}" rel="noopener">${esc(f.pool.name)}</a></b><span class="tag open num">${f.probabilityPct}%</span></div><div class="s">${esc(f.statement)} History alone said ${f.learnedPct ?? f.probabilityPct}%; any pool: ${f.basePct}%. Checked after ${clock(new Date(dueAt(f)))}.</div></li>`,
+          `<li><div class="hd"><b><a href="${esc(f.pool.link)}" rel="noopener">${esc(f.pool.name)}</a></b><span class="tag open num">${f.probabilityPct}%</span></div><div class="s">${esc(f.statement)} History alone said ${f.learnedPct ?? f.probabilityPct}%; any pool: ${f.basePct}%.${f.second && f.second.pct !== f.probabilityPct ? ` The model, after a closer look, said ${f.second.pct}%.` : ""} Checked after ${dayOf(new Date(dueAt(f)))}, ${clock(new Date(dueAt(f)))}.</div></li>`,
       )
       .join("")}</ul>
     <div class="acts"><button class="btn" data-copy="${esc(watchText(list, now))}">Copy as text</button></div>
@@ -393,7 +393,7 @@ function marked(post: string): string {
 
 /** What the AI model did in this run, in the order it did it: the closer looks it chose, and each draft the check let through or threw out. */
 export function modelTrail(run: Run): string {
-  const lines = run.steps.filter((step) => /^(Looked closer|Draft \d|Card written)/.test(step));
+  const lines = run.steps.filter((step) => /^(Looked closer|Second opinion|Draft \d|Card written)/.test(step));
   if (run.card.writtenBy !== "model") return `<h3>The AI model this hour</h3><p class="small">The model was not reached this hour, so no post was written. The forecasts do not depend on it and were made as usual.</p>`;
   if (lines.length === 0) return "";
   return `<h3>What the AI model did this hour</h3>

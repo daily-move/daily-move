@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkChain, readChain, type Seal } from "./chain.ts";
 import { explorerLink, readStamps, type Stamp } from "./solana.ts";
+import { secondBlock } from "./second.ts";
 import { calibration, dueAt, readDiary, readLedger, score, standings, type DiaryEntry } from "./ledger.ts";
 import { CSS, FILE_LINKS, HELP_SCRIPT, calibrationBars, clock, count, dayOf, esc, help, money, earlierLine, judgedOf, meter, pagesNav, plural, poolLink, proofBlock, rivalBlock, standingRow, TERMS_LINE, tip, verdictOf, type Links } from "./page.ts";
 import { RULES, baseLabelOf, type Forecast } from "./patterns.ts";
@@ -35,7 +36,7 @@ function row(f: Forecast): string {
     : "";
   return `<li data-s="${esc(f.status)}"><div class="hd"><b>${poolLink(f.pool)}</b>${tag}</div>
       <div class="s">Said: ${esc(f.statement)}${f.rules === RULES ? "" : ' <span class="tag open">first rules</span>'}</div>
-      <div class="s">Based on ${count(f.hits)} of ${count(f.cases)} past cases; for ${esc(baseLabelOf(f))}: ${f.basePct}%. Written down ${stamp(f.madeAt)}${decided && f.resolvedAt ? `, checked ${stamp(f.resolvedAt)}` : `, due ${stamp(new Date(dueAt(f)).toISOString())}`}.</div>${bars}${proofBlock(f)}</li>`;
+      <div class="s">Based on ${count(f.hits)} of ${count(f.cases)} past cases; for ${esc(baseLabelOf(f))}: ${f.basePct}%. Written down ${stamp(f.madeAt)}${decided && f.resolvedAt ? `, checked ${stamp(f.resolvedAt)}` : `, due ${stamp(new Date(dueAt(f)).toISOString())}`}.</div>${f.second ? `<div class="s">The model, after a closer look, said <b class="num">${f.second.pct}%</b>. ${esc(f.second.reason)}</div>` : ""}${bars}${proofBlock(f)}</li>`;
 }
 
 /** The fingerprints written to Solana: there the agent cannot change them. Only stamps that match a seal are shown as proof. */
@@ -110,6 +111,8 @@ export function renderRecord(input: RecordInput): string {
   ${bars ? `<section class="part"><div class="box">${bars.replace("<h3>", '<h2 class="h">').replace("</h3>", "</h2>")}${tip("Each forecast is written down once, before the outcome is known. Its words and its percentage are never changed; the outcome and its proof are added when it is checked.")}</div></section>` : ""}
 
   ${rivalBlock(total) ? `<section class="part"><div class="box">${rivalBlock(total)}</div></section>` : ""}
+
+  ${secondBlock(ledger) ? `<section class="part"><div class="box">${secondBlock(ledger)}</div></section>` : ""}
 
   ${
     live.length

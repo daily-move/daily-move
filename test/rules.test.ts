@@ -268,7 +268,7 @@ test("what it expects next: the surest open forecasts, one per pool, never one a
   assert.match(text, /record\.html$/);
   const html = watchBlock(ledger, now);
   assert.match(html, /What it is waiting to see/);
-  assert.match(html, /Checked after \d\d:\d\d UTC\./);
+  assert.match(html, /Checked after \d+ Dec, \d\d:\d\d UTC\./);
   assert.equal(html.match(/<li>/g)?.length, 3);
   assert.match(html, /They are not advice to buy or sell/);
   assert.equal(watchBlock([], now), ""); // nothing open: the box is not shown

@@ -33,6 +33,7 @@ export interface OpenApi {
     expects: "below half" | "at least half";
     probabilityPct: number;
     historyAlonePct: number | null;
+    modelPct: number | null; // the model's own percentage after a closer look, when it gave one
     anyPoolPct: number;
     pattern: string;
     madeAt: string;
@@ -60,6 +61,7 @@ export function openApi(ledger: Forecast[], now: Date): OpenApi {
       expects: expectOf(f) === "below" ? "below half" : "at least half",
       probabilityPct: f.probabilityPct,
       historyAlonePct: f.learnedPct ?? null,
+      modelPct: f.second?.pct ?? null,
       anyPoolPct: f.basePct,
       pattern: f.pattern.label,
       madeAt: f.madeAt,

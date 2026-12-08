@@ -499,6 +499,7 @@ export interface Forecast {
   proof?: Proof; // what that request was and what it returned, kept so anyone can check the outcome
   rules?: number; // 2 for forecasts made under the rules of 6 Dec 2026, 19:00 UTC; absent on the earlier ones
   learnedPct?: number; // rules 2: the rate learned from history, before it was pulled toward the plain rate and the live results
+  second?: { pct: number; reason: string; at: string }; // the model's own percentage after a closer look (src/second.ts); scored apart, never replaces probabilityPct
 }
 
 /** How each pattern's forecasts under the current rules have turned out so far, by pattern key. */
