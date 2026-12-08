@@ -8,6 +8,20 @@ Every hour it reads the trading volume of Solana pools from the CoinGecko API, w
 
 It forecasts trading volume only. It never says buy or sell, and it does not trade.
 
+## Screenshots
+
+The last run, with the score on top (8 Dec 2026):
+
+![The last run](docs/screenshots/last-run.png)
+
+The full record: the score, how honest the percentages were, and the agent against four plain guesses:
+
+![The full record](docs/screenshots/full-record.png)
+
+The same page on a phone:
+
+<img src="docs/screenshots/phone.png" alt="The last run on a phone" width="320">
+
 ## What it does each hour
 
 1. **Checks** the forecasts that came due, against fresh data, and keeps the request and the rows it read as proof.
