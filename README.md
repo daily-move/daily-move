@@ -2,7 +2,7 @@
 
 An agent that makes forecasts about Solana pools, checks them itself, and shows whether it was right. Misses included.
 
-**See it running:** [the last run](https://daily-move.github.io/daily-move/) · [the full record](https://daily-move.github.io/daily-move/record.html). The pages are refreshed by the agent after every hourly run; if it stops, they say so.
+**See it running:** [the last run](https://daily-move.github.io/daily-move/) · [the full record](https://daily-move.github.io/daily-move/record.html) · [beat the agent](https://daily-move.github.io/daily-move/play.html). The pages are refreshed by the agent after every hourly run; if it stops, they say so.
 
 Every hour it reads the trading volume of Solana pools from the CoinGecko API, writes down forecasts such as "there is a 62% chance this pool's volume falls by half in the next hour", and later reads the data again to see what happened. Everything it said stays on a public record, with the data request that settles each forecast, so anyone can repeat the check.
 
@@ -49,13 +49,15 @@ All market data comes from the CoinGecko API (on-chain endpoints): pool lists, n
 
 ## How Solana is used
 
-Every pool the agent watches is a Solana pool. Beyond that it uses the chain itself in two ways (`src/solana.ts`, no Solana library: the memo transaction is built and signed in this code and every byte is tested).
+Every pool the agent watches is a Solana pool. Beyond that it uses the chain itself in three ways (`src/solana.ts`, no Solana library: the memo transaction is built and signed in this code and every byte is tested).
 
 **It reads the chain as a second source.** When the agent looks closer at a pool, one of its tools counts the pool's transactions straight from a Solana node (`getSignaturesForAddress`): how many touched the pool in the last hour and how many failed. That figure does not come from CoinGecko, and the request is listed on the page with the others.
 
 **It writes its record's fingerprint to the chain.** Every run seals the forecasts it added (`data/chain.json`): each fingerprint depends on all the earlier ones, so changing an old forecast breaks every fingerprint after it. After the run the agent writes the newest fingerprint into a Solana memo, signed by its own wallet. From then on nobody, its makers included, can change an old forecast without the record ceasing to match the chain. The record page links the transaction and says what its memo must read.
 
 The stamp needs a wallet of the agent's own, used only for the memo fee (0.000005 SOL per stamp). `npm run wallet` makes it and shows its address; the secret stays in `local/`, outside the repository. Without a funded wallet the page says "Not on Solana yet" and the agent carries on.
+
+**It is the only database of a game.** On the [game page](https://daily-move.github.io/daily-move/play.html) anyone with a Solana wallet can state their own percentage on one of the agent's open forecasts. Their wallet writes it into a memo, in a transaction that also names the agent's wallet (a transfer of zero lamports; it moves no money, and the player pays only the network fee). There is no server: every hour the agent reads the new memos from the chain (`getSignaturesForAddress`, then `getTransaction`), keeps the ones Solana put in a block before the forecast's period began, one per wallet per forecast, and scores each against its own percentage with the same measure it is scored by. The table of players is rebuilt from the chain every run, and every forecast it counted is in `plays.json` with its transaction. Nothing can be won. The transaction is built in the page with no library (`src/play-client.js`), the tests check it byte for byte against `src/play.ts`, and the wallet is reached through the Wallet Standard.
 
 ## Public API
 
@@ -99,6 +101,7 @@ The writing model is reached in one of two ways. With `ANTHROPIC_API_KEY` set, t
 - On 8 Dec 2026, from 01:07 to about 02:35 UTC, the record page wrongly said its seals did not match. The model had given its second opinion to two forecasts that were sealed an hour earlier, and the check was hashing that opinion into the old seal. The forecasts themselves had not changed, and the three fingerprints on Solana are untouched. Since then a second opinion given after its forecast was sealed is sealed by the run that gives it (`src/chain.ts`).
 - A stamp proves the record has not changed since that stamp. It says nothing about forecasts made before the first stamp, and the hours between a run and its stamp are covered only by the seal.
 - Forecasts made before 13:00 UTC on 6 Dec 2026 have no saved run file, and the proof rows of the first 70 checked forecasts were added after the check.
+- The game was tested with a stand-in wallet in the browser and by simulating a player's transaction on a Solana node, which accepted it. As of 8 Dec 2026 no real wallet has played it yet.
 - It runs on one computer, on a Windows scheduled task. If the computer is off, it misses the hour and says so on the page.
 
 ## Licence

@@ -16,7 +16,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PAGES = ["index.html", "record.html"];
-export const RECORD_FILES = ["forecasts.json", "chain.json", "stamps.json", "diary.json"]; // from data/; nothing else is ever copied
+export const OPTIONAL_PAGES = ["play.html"]; // the game; published when it has been built
+export const RECORD_FILES = ["forecasts.json", "chain.json", "stamps.json", "diary.json", "plays.json"]; // from data/; nothing else is ever copied
 export const BRANCH = "gh-pages";
 
 export type Git = (args: string[], cwd: string) => string;
@@ -55,6 +56,7 @@ export function setUp(root: string, run: Git = git): void {
 export function publish(root: string, at: Date, run: Git = git): string | null {
   const folder = siteFolder(root);
   for (const page of PAGES) copyFileSync(join(root, "data", "site", page), join(folder, page));
+  for (const page of OPTIONAL_PAGES) if (existsSync(join(root, "data", "site", page))) copyFileSync(join(root, "data", "site", page), join(folder, page));
   for (const file of RECORD_FILES) if (existsSync(join(root, "data", file))) copyFileSync(join(root, "data", file), join(folder, file));
   if (existsSync(join(root, "data", "site", "api"))) cpSync(join(root, "data", "site", "api"), join(folder, "api"), { recursive: true }); // the public API files
   writeFileSync(join(folder, ".nojekyll"), ""); // serve the files as they are

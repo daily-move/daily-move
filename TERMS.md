@@ -8,7 +8,7 @@ Daily Move is an experiment made for a hackathon. By reading its pages or runnin
 
 **No promise.** The pages and the code are offered as they are, with no promise that they are right, complete or available. Decisions you take after reading them are yours. The code is under the MIT licence (see `LICENSE`), which says the same about the software.
 
-**Your data.** The pages ask for no account, set no cookies and collect no personal data. If the pages are served by a hosting company, that company may keep ordinary visit logs under its own terms.
+**Your data.** The pages ask for no account, set no cookies and collect no personal data. The game ("Beat the agent") is optional: if you play, your own wallet writes your percentage into a public Solana transaction, and your wallet address and percentage appear on the players' table. That transaction moves no money; you pay the network fee. Nothing can be won. If the pages are served by a hosting company, that company may keep ordinary visit logs under its own terms.
 
 **Other people's data.** Market data comes from the CoinGecko API and GeckoTerminal, and is theirs. Transactions are read from the public Solana network. Pool and token names are shown as those sources give them; showing a pool is not an endorsement of it.
 

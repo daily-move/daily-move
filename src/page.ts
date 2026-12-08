@@ -31,11 +31,12 @@ export interface PostEdit {
 export interface Links {
   run: string;
   record: string;
+  play?: string; // the game; only where the pages are files anyone can open
 }
-export const FILE_LINKS: Links = { run: "index.html", record: "record.html" };
+export const FILE_LINKS: Links = { run: "index.html", record: "record.html", play: "play.html" };
 
 export const pagesNav = (links: Links, here: keyof Links) =>
-  `<nav class="where" aria-label="Pages"><a href="${esc(links.run)}"${here === "run" ? ' aria-current="page"' : ""}>Last run</a><a href="${esc(links.record)}"${here === "record" ? ' aria-current="page"' : ""}>Full record</a></nav>`;
+  `<nav class="where" aria-label="Pages"><a href="${esc(links.run)}"${here === "run" ? ' aria-current="page"' : ""}>Last run</a><a href="${esc(links.record)}"${here === "record" ? ' aria-current="page"' : ""}>Full record</a>${links.play ? `<a href="${esc(links.play)}"${here === "play" ? ' aria-current="page"' : ""}>Beat the agent</a>` : ""}</nav>`;
 
 export interface PageInput {
   run: Run;
@@ -238,7 +239,7 @@ export function rivalBlock(total: Score): string {
 }
 
 /** What the pages promise and do not promise, in one line. */
-export const TERMS_LINE = `<p class="attr">Daily Move is an experiment. Its forecasts are about trading volume, never prices, and nothing here is advice to buy or sell. It asks for no account and collects no personal data. <a href="https://github.com/daily-move/daily-move/blob/main/TERMS.md" rel="noopener">Terms</a> · <a href="https://github.com/daily-move/daily-move" rel="noopener">Code (MIT)</a></p>`;
+export const TERMS_LINE = `<p class="attr">Daily Move is an experiment. Its forecasts are about trading volume, never prices, and nothing here is advice to buy or sell. It asks for no account and collects no personal data; in the optional game, your own wallet writes your percentage on public Solana. <a href="https://github.com/daily-move/daily-move/blob/main/TERMS.md" rel="noopener">Terms</a> · <a href="https://github.com/daily-move/daily-move" rel="noopener">Code (MIT)</a></p>`;
 
 export function calibrationBars(buckets: Bucket[]): string {
   const filled = buckets.filter((bucket) => bucket.forecasts > 0);
@@ -537,6 +538,7 @@ export function renderPage(input: PageInput): string {
   </section>
 
   ${watchBlock(ledger, now)}
+  ${(input.links ?? FILE_LINKS).play ? `<p style="margin:14px 4px 0">Think you can do better? <a href="${esc((input.links ?? FILE_LINKS).play)}"><b>Beat the agent ›</b></a> Your own percentage, written on Solana before the outcome and scored against the agent's. No money in it.</p>` : ""}
 
   <div class="runhead">
     <h2>The last run, step by step</h2>

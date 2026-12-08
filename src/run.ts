@@ -21,6 +21,7 @@ import { askClaudeCode, askClaudeCodeFor, claudePath, investigateWithClaudeCode 
 import { isSetUp, publish } from "./publish.ts";
 import { writeApi } from "./api.ts";
 import { OPINION_SCHEMA, keepSay, modelHasSay, secondOpinions, type Opine } from "./second.ts";
+import { agentAddress, buildPlay, collectPlays, readPlays, writePlays } from "./play.ts";
 
 /** The counts behind the step lines, kept apart so the page does not have to read them out of sentences. */
 export interface RunStats {
@@ -249,6 +250,19 @@ if (isMain) {
       run.steps.push(`Could not stamp the record on Solana this hour (${(error as Error).message}).`);
     }
   }
+  // The game: read the players' forecasts that reached Solana since the last run. A failure here never stops a run.
+  const agent = agentAddress(root);
+  if (agent) {
+    const playsFile = join(root, "data", "plays.json");
+    const plays = readPlays(playsFile);
+    try {
+      const kept = await collectPlays(plays, agent, memory.ledger, rpcOver());
+      writePlays(playsFile, plays);
+      if (kept) run.steps.push(`Read ${kept} new forecast(s) from players on Solana.`);
+    } catch (error) {
+      run.steps.push(`Could not read the players' forecasts from Solana this hour (${(error as Error).message}).`);
+    }
+  }
   writeDiary(diaryFile, memory.diary ?? []);
   // One file per hour: the agent may run many times a day, and each run is kept.
   const file = join(root, "data", "runs", `${run.startedAt.slice(0, 13)}.json`);
@@ -260,6 +274,7 @@ if (isMain) {
     mkdirSync(join(root, "data", "site"), { recursive: true });
     writeFileSync(join(root, "data", "site", "index.html"), page);
     writeFileSync(join(root, "data", "site", "record.html"), buildRecord(root));
+    writeFileSync(join(root, "data", "site", "play.html"), buildPlay(root));
     writeApi(join(root, "data", "site"), readLedger(ledgerFile), new Date(), readChain(chainFile), readStamps(join(root, "data", "stamps.json")));
     // Once the public pages are set up (npm run publish), every run refreshes them. A failure here never stops a run.
     if (isSetUp(root)) {
