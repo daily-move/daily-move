@@ -109,7 +109,8 @@ export async function runOnce(brief: Brief, client: Coingecko, ask: Ask, now = (
     for (const entry of diary) steps.push(`Changed its mind: ${entry.text}`);
   }
   if (memory?.learned) {
-    const retired = new Set([...retiredKeys(judged(memory.ledger)), ...pausedSpeeds(judged(memory.ledger), memory.diary ?? [])]);
+    const retiredPatterns = retiredKeys(judged(memory.ledger));
+    const retired = new Set([...retiredPatterns, ...pausedSpeeds(judged(memory.ledger), memory.diary ?? [])]);
     const live = rules === 2 ? liveRecord(memory.ledger) : undefined;
     for (const pool of snapshot.pools) {
       if (!pool.daily) continue;
@@ -122,8 +123,8 @@ export async function runOnce(brief: Brief, client: Coingecko, ask: Ask, now = (
     }
     const trusted = holding(memory.learned).filter((h) => !retired.has(h.key)).length;
     const added = record(memory.ledger, forecasts);
-    Object.assign(stats, { trusted, retired: retired.size, cases: memory.learned.cases, added });
-    steps.push(`Applied what it has learned (${trusted} pattern(s) it trusts, ${retired.size} retired, from ${memory.learned.cases} past pool-days): ${forecasts.length} forecast(s) today, ${added} new on the record.`);
+    Object.assign(stats, { trusted, retired: retiredPatterns.size, cases: memory.learned.cases, added });
+    steps.push(`Applied what it has learned (${trusted} pattern(s) it trusts, ${retiredPatterns.size} retired, from ${memory.learned.cases} past pool-days): ${forecasts.length} forecast(s) today, ${added} new on the record.`);
   }
 
   // Before writing, the model may look closer at the pools it finds most promising.

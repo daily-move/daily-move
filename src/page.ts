@@ -73,7 +73,7 @@ export function statsOf(run: Run): RunStats {
 
 /** The one sentence on top. It is chosen by rule, never written freely. */
 export function headline(run: Run): string {
-  const retired = run.diary.filter((entry) => entry.kind === "retired").length;
+  const retired = run.diary.filter((entry) => entry.kind === "retired" && !entry.key.startsWith("speed:")).length;
   const hits = run.settled.filter((f) => f.status === "hit").length;
   const checked = run.settled.filter((f) => f.status === "hit" || f.status === "miss").length;
   if (retired > 0 && checked > 0) return `The agent checked ${plural(checked, "forecast")}, saw ${retired === 1 ? "one pattern was" : `${retired} patterns were`} wrong, and dropped ${retired === 1 ? "it" : "them"} by itself.`;
@@ -340,7 +340,7 @@ function mindStep(run: Run, ledger: Forecast[], stats: RunStats): Step {
     short: "Learned",
     outcome: changed ? (run.diary.some((e) => e.kind === "retired" && e.key.startsWith("speed:")) ? "Stopped a speed where it was behind" : run.diary.some((e) => e.kind === "retired") ? "Dropped a pattern that kept missing" : `${plural(run.diary.length, "change")} to what it trusts`) : "No change this hour",
     state: changed ? "● New" : "✓ Done",
-    title: `${changed ? "It changed which patterns it trusts." : "It kept the patterns it trusts."}${help("pattern", "What is a pattern?")}`,
+    title: `${changed ? (run.diary.some((e) => e.key.startsWith("speed:")) ? "It stopped forecasting where it was behind." : "It changed which patterns it trusts.") : "It kept the patterns it trusts."}${help("pattern", "What is a pattern?")}`,
     body: `${run.diary.map((entry) => `<p class="lead">${esc(entry.text)}</p>`).join("")}
       <p style="margin:14px 0 0">It now trusts <b class="num">${count(stats.trusted)}</b> ${stats.trusted === 1 ? "pattern" : "patterns"} and has retired <b class="num">${count(stats.retired)}</b>${help("retired", "What does retired mean?")}. They were learned from <span class="num">${count(stats.cases)}</span> past pool-days.</p>
       ${rows.length ? `<h3>How its patterns are doing live</h3><ul class="res">${rows.map(standingRow).join("")}</ul>` : ""}
