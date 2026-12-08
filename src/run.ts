@@ -20,7 +20,7 @@ import { readStamps, readWallet, rpcOver, stampRecord, writeStamps } from "./sol
 import { askClaudeCode, askClaudeCodeFor, claudePath, investigateWithClaudeCode } from "./claude-code.ts";
 import { isSetUp, publish } from "./publish.ts";
 import { writeApi } from "./api.ts";
-import { OPINION_SCHEMA, secondOpinions, type Opine } from "./second.ts";
+import { OPINION_SCHEMA, keepSay, modelHasSay, secondOpinions, type Opine } from "./second.ts";
 
 /** The counts behind the step lines, kept apart so the page does not have to read them out of sentences. */
 export interface RunStats {
@@ -102,10 +102,14 @@ export async function runOnce(brief: Brief, client: Coingecko, ask: Ask, now = (
 
   // Then apply what it has learned: a forecast for every pool that matches a confirmed pattern.
   const forecasts: Forecast[] = [];
+  const fresh = new Set<string>(); // the forecasts new on the record in this run: not sealed yet
   let diary: DiaryEntry[] = [];
   if (memory) {
     memory.diary ??= [];
     diary = keepDiary(memory.diary, memory.learned, judged(memory.ledger), snapshot.collectedAt.slice(0, 10));
+    // Who decides the percentage: the model earns the say, and loses it, on its checked second opinions.
+    const say = keepSay(memory.diary, memory.ledger, snapshot.collectedAt.slice(0, 10));
+    if (say) diary.push(say);
     for (const entry of diary) steps.push(`Changed its mind: ${entry.text}`);
   }
   if (memory?.learned) {
@@ -122,7 +126,9 @@ export async function runOnce(brief: Brief, client: Coingecko, ask: Ask, now = (
       for (const finding of contrasts) if (finding.pool.address === pool.address) finding.forecast = best;
     }
     const trusted = holding(memory.learned).filter((h) => !retired.has(h.key)).length;
+    const known = new Set(memory.ledger.map((f) => f.id));
     const added = record(memory.ledger, forecasts);
+    for (const f of forecasts) if (!known.has(f.id)) fresh.add(f.id);
     Object.assign(stats, { trusted, retired: retiredPatterns.size, cases: memory.learned.cases, added });
     steps.push(`Applied what it has learned (${trusted} pattern(s) it trusts, ${retiredPatterns.size} retired, from ${memory.learned.cases} past pool-days): ${forecasts.length} forecast(s) today, ${added} new on the record.`);
   }
@@ -138,8 +144,8 @@ export async function runOnce(brief: Brief, client: Coingecko, ask: Ask, now = (
     }
   }
 
-  // Then the model may state its own percentage on the newest forecasts of the pools it knows most about.
-  if (opine && memory) steps.push(...(await secondOpinions(findings, memory.ledger, snapshot, opine, now().toISOString())));
+  // Then the model states its own percentage on the newest forecasts. Once it has earned the say, its number is the stated one on this run's forecasts.
+  if (opine && memory) steps.push(...(await secondOpinions(findings, memory.ledger, snapshot, opine, now().toISOString(), { fresh, decides: modelHasSay(memory.diary ?? []) })));
 
   const written = await write(brief, findings, snapshot, ask);
   written.attempts.forEach((attempt, i) => {

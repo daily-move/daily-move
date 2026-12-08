@@ -36,6 +36,7 @@ export interface OpenApi {
     probabilityPct: number;
     historyAlonePct: number | null;
     modelPct: number | null; // the model's own percentage after a closer look, when it gave one
+    statisticsPct: number; // the statistics' own number; differs from probabilityPct only where the model had earned the say and decided
     anyPoolPct: number;
     pattern: string;
     madeAt: string;
@@ -64,6 +65,7 @@ export function openApi(ledger: Forecast[], now: Date): OpenApi {
       probabilityPct: f.probabilityPct,
       historyAlonePct: f.learnedPct ?? null,
       modelPct: f.second?.pct ?? null,
+      statisticsPct: f.statsPct ?? f.probabilityPct,
       anyPoolPct: f.basePct,
       pattern: f.pattern.label,
       madeAt: f.madeAt,

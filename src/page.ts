@@ -200,7 +200,7 @@ export function watchBlock(ledger: Forecast[], now: Date): string {
     <ul class="res">${list
       .map(
         (f) =>
-          `<li><div class="hd"><b><a href="${esc(f.pool.link)}" rel="noopener">${esc(f.pool.name)}</a></b><span class="tag open num">${f.probabilityPct}%</span></div><div class="s">${esc(f.statement)} History alone said ${f.learnedPct ?? f.probabilityPct}%; any pool: ${f.basePct}%.${f.second && f.second.pct !== f.probabilityPct ? ` The model, after a closer look, said ${f.second.pct}%.` : ""} Checked after ${dayOf(new Date(dueAt(f)))}, ${clock(new Date(dueAt(f)))}.</div></li>`,
+          `<li><div class="hd"><b><a href="${esc(f.pool.link)}" rel="noopener">${esc(f.pool.name)}</a></b><span class="tag open num">${f.probabilityPct}%</span></div><div class="s">${esc(f.statement)} History alone said ${f.learnedPct ?? f.probabilityPct}%; any pool: ${f.basePct}%.${f.statsPct !== undefined ? ` The model decided this percentage after a closer look; the statistics said ${f.statsPct}%.` : f.second && f.second.pct !== f.probabilityPct ? ` The model, after a closer look, said ${f.second.pct}%.` : ""} Checked after ${dayOf(new Date(dueAt(f)))}, ${clock(new Date(dueAt(f)))}.</div></li>`,
       )
       .join("")}</ul>
     <div class="acts"><button class="btn" data-copy="${esc(watchText(list, now))}">Copy as text</button></div>
@@ -338,9 +338,9 @@ function mindStep(run: Run, ledger: Forecast[], stats: RunStats): Step {
     icon: "turn",
     name: changed ? "Changed its mind" : "Kept its patterns",
     short: "Learned",
-    outcome: changed ? (run.diary.some((e) => e.kind === "retired" && e.key.startsWith("speed:")) ? "Stopped a speed where it was behind" : run.diary.some((e) => e.kind === "retired") ? "Dropped a pattern that kept missing" : `${plural(run.diary.length, "change")} to what it trusts`) : "No change this hour",
+    outcome: changed ? (run.diary.some((e) => e.key === "model:say") ? "Changed who decides the percentage" : run.diary.some((e) => e.kind === "retired" && e.key.startsWith("speed:")) ? "Stopped a speed where it was behind" : run.diary.some((e) => e.kind === "retired") ? "Dropped a pattern that kept missing" : `${plural(run.diary.length, "change")} to what it trusts`) : "No change this hour",
     state: changed ? "● New" : "✓ Done",
-    title: `${changed ? (run.diary.some((e) => e.key.startsWith("speed:")) ? "It stopped forecasting where it was behind." : "It changed which patterns it trusts.") : "It kept the patterns it trusts."}${help("pattern", "What is a pattern?")}`,
+    title: `${changed ? (run.diary.some((e) => e.key === "model:say") ? "It changed who decides the percentage." : run.diary.some((e) => e.key.startsWith("speed:")) ? "It stopped forecasting where it was behind." : "It changed which patterns it trusts.") : "It kept the patterns it trusts."}${help("pattern", "What is a pattern?")}`,
     body: `${run.diary.map((entry) => `<p class="lead">${esc(entry.text)}</p>`).join("")}
       <p style="margin:14px 0 0">It now trusts <b class="num">${count(stats.trusted)}</b> ${stats.trusted === 1 ? "pattern" : "patterns"} and has retired <b class="num">${count(stats.retired)}</b>${help("retired", "What does retired mean?")}. They were learned from <span class="num">${count(stats.cases)}</span> past pool-days.</p>
       ${rows.length ? `<h3>How its patterns are doing live</h3><ul class="res">${rows.map(standingRow).join("")}</ul>` : ""}
@@ -368,7 +368,7 @@ function forecastStep(run: Run, stats: RunStats): Step {
           ? `<h3>Its most confident</h3><ul class="res">${top
               .map(
                 (f) =>
-                  `<li><div class="hd"><b>${poolLink(f.pool)}</b><b class="num">${f.probabilityPct}%</b></div><div class="s">${esc(f.statement.replace(/^\d+% likely /, ""))} It happened in ${count(f.hits)} of ${count(f.cases)} past cases; for ${esc(baseLabelOf(f))}: ${f.basePct}%.${f.learnedPct !== undefined && f.learnedPct !== f.probabilityPct ? ` History alone said ${f.learnedPct}%; the agent states ${f.probabilityPct}% after pulling it toward the plain rate and its own live results.` : ""}</div></li>`,
+                  `<li><div class="hd"><b>${poolLink(f.pool)}</b><b class="num">${f.probabilityPct}%</b></div><div class="s">${esc(f.statement.replace(/^\d+% likely /, ""))} It happened in ${count(f.hits)} of ${count(f.cases)} past cases; for ${esc(baseLabelOf(f))}: ${f.basePct}%.${f.statsPct !== undefined ? ` The statistics said ${f.statsPct}%; the model, after a closer look, states ${f.probabilityPct}%.` : f.learnedPct !== undefined && f.learnedPct !== f.probabilityPct ? ` History alone said ${f.learnedPct}%; the agent states ${f.probabilityPct}% after pulling it toward the plain rate and its own live results.` : ""}</div></li>`,
               )
               .join("")}</ul>`
           : ""

@@ -50,7 +50,7 @@ test("open.json lists only forecasts still waiting, surest first, and says what 
   assert.equal(api.forecasts[0].anyPoolPct, 37);
   assert.equal(api.forecasts[0].checkedAfter, new Date((LATER + 3600) * 1000).toISOString());
   // Only what the page already shows: no proof rows, no request addresses, nothing internal.
-  assert.deepEqual(Object.keys(api.forecasts[0]).sort(), ["anyPoolPct", "checkedAfter", "expects", "historyAlonePct", "id", "madeAt", "modelPct", "pattern", "pool", "probabilityPct", "statement"]);
+  assert.deepEqual(Object.keys(api.forecasts[0]).sort(), ["anyPoolPct", "checkedAfter", "expects", "historyAlonePct", "id", "madeAt", "modelPct", "pattern", "pool", "probabilityPct", "statement", "statisticsPct"]);
 });
 
 test("score.json gives the agent's error beside the three plain guesses, and claims nothing when nothing is checked", () => {

@@ -27,6 +27,7 @@ export interface Seal {
  */
 export const sealed = (f: Forecast, sealedAt?: string) =>
   [f.id, f.pool.address, f.madeAt, f.day, f.checkDay, f.pattern.id, f.probabilityPct, f.basePct, f.statement].join("|") +
+  (f.statsPct !== undefined ? `|stats:${f.statsPct}` : "") +
   (f.second && (sealedAt === undefined || f.second.at <= sealedAt) ? `|second:${f.second.pct}` : "");
 
 /** A second opinion given after its forecast was sealed, as the later seal carries it. */

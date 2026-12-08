@@ -310,7 +310,7 @@ export function keepDiary(diary: DiaryEntry[], learned: Learned | null, ledger: 
       });
     }
     for (const [key, kind] of last) {
-      if (kind !== "adopted" || now.has(key)) continue;
+      if (kind !== "adopted" || now.has(key) || key.startsWith("model:")) continue;
       added.push({ date: today, kind: "dropped", key, text: `Stopped trusting a pattern after reading more history: it no longer beats the plain rate on both halves of the pools (${key}).` });
     }
   }

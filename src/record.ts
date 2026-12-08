@@ -37,7 +37,7 @@ function row(f: Forecast): string {
     : "";
   return `<li data-s="${esc(f.status)}"><div class="hd"><b>${poolLink(f.pool)}</b>${tag}</div>
       <div class="s">Said: ${esc(f.statement)}${f.rules === RULES ? "" : ' <span class="tag open">first rules</span>'}</div>
-      <div class="s">Based on ${count(f.hits)} of ${count(f.cases)} past cases; for ${esc(baseLabelOf(f))}: ${f.basePct}%. Written down ${stamp(f.madeAt)}${decided && f.resolvedAt ? `, checked ${stamp(f.resolvedAt)}` : `, due ${stamp(new Date(dueAt(f)).toISOString())}`}.</div>${f.second ? `<div class="s">The model, after a closer look, said <b class="num">${f.second.pct}%</b>. ${esc(f.second.reason)}</div>` : ""}${bars}${proofBlock(f)}</li>`;
+      <div class="s">Based on ${count(f.hits)} of ${count(f.cases)} past cases; for ${esc(baseLabelOf(f))}: ${f.basePct}%. Written down ${stamp(f.madeAt)}${decided && f.resolvedAt ? `, checked ${stamp(f.resolvedAt)}` : `, due ${stamp(new Date(dueAt(f)).toISOString())}`}.</div>${f.second ? `<div class="s">${f.statsPct !== undefined ? `The model decided this percentage after a closer look; the statistics said <b class="num">${f.statsPct}%</b>.` : `The model, after a closer look, said <b class="num">${f.second.pct}%</b>.`} ${esc(f.second.reason)}</div>` : ""}${bars}${proofBlock(f)}</li>`;
 }
 
 /** The fingerprints written to Solana: there the agent cannot change them. Only stamps that match a seal are shown as proof. */
@@ -73,8 +73,9 @@ export function renderRecord(input: RecordInput): string {
 
   const verdict = `${verdictOf(total)}${earlier.length ? ` ${earlierLine(score(earlier))}` : ""}`;
 
-  const changes = diary.filter((entry) => entry.kind !== "adopted").reverse();
-  const adopted = diary.filter((entry) => entry.kind === "adopted").reverse();
+  const aboutModel = (entry: DiaryEntry) => entry.key.startsWith("model:");
+  const changes = diary.filter((entry) => entry.kind !== "adopted" || aboutModel(entry)).reverse();
+  const adopted = diary.filter((entry) => entry.kind === "adopted" && !aboutModel(entry)).reverse();
   const diaryRow = (entry: DiaryEntry) =>
     `<li><time class="num">${dayOf(new Date(`${entry.date}T00:00:00Z`))}</time><span>${entry.kind === "adopted" ? "" : '<span class="tag miss">✕</span> '}${esc(entry.text)}</span></li>`;
   const bars = calibrationBars(calibration(judged, 20));
@@ -115,7 +116,7 @@ export function renderRecord(input: RecordInput): string {
 
   ${doubtBlock(judged) ? `<section class="part"><div class="box">${doubtBlock(judged, pausedSpeeds(judged, diary))}</div></section>` : ""}
 
-  ${secondBlock(ledger) ? `<section class="part"><div class="box">${secondBlock(ledger)}</div></section>` : ""}
+  ${secondBlock(ledger, diary) ? `<section class="part"><div class="box">${secondBlock(ledger, diary)}</div></section>` : ""}
 
   ${
     live.length

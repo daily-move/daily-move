@@ -6,7 +6,8 @@ import { test } from "node:test";
 import { extendChain, checkChain, sealed } from "../src/chain.ts";
 import type { Finding } from "../src/find.ts";
 import type { Forecast } from "../src/patterns.ts";
-import { MAX_OPINIONS, secondBlock, secondOpinions, secondScore, type Opine } from "../src/second.ts";
+import { keepDiary, type DiaryEntry } from "../src/ledger.ts";
+import { SAY, SAY_KEY, keepSay, modelHasSay, secondBlock, secondOpinions, secondScore, type Opine } from "../src/second.ts";
 
 const AT = "2026-12-08T01:06:00.000Z";
 const snapshot = { collectedAt: AT, sol: { priceUsd: { value: 100 }, change24hPct: { value: 1 }, change7dPct: { value: 2 } } } as any;
@@ -48,8 +49,8 @@ test("the model is asked only about forecasts whose outcome is still ahead, at m
     assert.match(system, /Use only the facts given/);
     return user.includes("LOOKED") ? { probabilityPct: 48, reason: "Most of the last hour's trades were sells." } : { probabilityPct: 60, reason: "Nothing in the facts gives a reason to differ." };
   };
-  const steps = await secondOpinions([finding(fresh, 2), finding(looked, 8), finding(third, 1), finding(old, 9), finding(begun, 9), finding(done, 9), finding(forecast({ id: "WEAK" }), 9, { weak: true })], ledger, snapshot, opine, AT);
-  assert.equal(asked.length, MAX_OPINIONS);
+  const steps = await secondOpinions([finding(fresh, 2), finding(looked, 8), finding(third, 1), finding(old, 9), finding(begun, 9), finding(done, 9), finding(forecast({ id: "WEAK" }), 9, { weak: true })], ledger, snapshot, opine, AT, { max: 2 });
+  assert.equal(asked.length, 2);
   assert.match(asked[0], /LOOKED \/ SOL/); // the pool it knows most about comes first
   assert.match(asked[0], /The statistics state: 60%\./);
   assert.deepEqual(looked.second, { pct: 48, reason: "Most of the last hour's trades were sells.", at: AT });
@@ -141,4 +142,96 @@ test("the model is scored against the statistics on the same forecasts, and the 
   const worse = better.map((f) => ({ ...f, second: { pct: f.status === "hit" ? 40 : 80, reason: "r", at: AT } }));
   assert.match(secondBlock(worse), /further from what happened than the statistics\. It says so here\./);
   assert.match(secondBlock(better.slice(0, 4)), /Only 4 checked so far: too few to say who is closer\./);
+});
+
+// ---------- who decides ----------
+
+const opinion = (id: string, status: "hit" | "miss", pct: number) => forecast({ id, status, second: { pct, reason: "r", at: AT } });
+/** n checked second opinions where the model was closer than the statistics' 60%: 75% on the hits, 45% on the misses. */
+const closer = (n: number) => [...Array.from({ length: n / 2 }, (_, i) => opinion(`h${i}`, "hit", 75)), ...Array.from({ length: n / 2 }, (_, i) => opinion(`m${i}`, "miss", 45))];
+const further = (n: number) => closer(n).map((f) => ({ ...f, second: { pct: f.status === "hit" ? 40 : 80, reason: "r", at: AT } }));
+
+test("the model earns the say only after 30 checked second opinions closer than the statistics, and loses it when it falls behind", () => {
+  const diary: DiaryEntry[] = [];
+  assert.equal(keepSay(diary, closer(SAY.minChecked - 2), "2026-12-09"), null, "too few checked");
+  assert.equal(keepSay(diary, further(SAY.minChecked), "2026-12-09"), null, "enough checked, but further");
+  assert.equal(keepSay(diary, [forecast({ id: "none" })], "2026-12-09"), null);
+  assert.equal(modelHasSay(diary), false);
+
+  const earned = keepSay(diary, closer(SAY.minChecked), "2026-12-09")!;
+  assert.deepEqual({ kind: earned.kind, key: earned.key }, { kind: "adopted", key: SAY_KEY });
+  assert.match(earned.text, /over 30 checked second opinions its numbers were closer to what happened than the statistics'/);
+  assert.equal(modelHasSay(diary), true);
+  assert.equal(keepSay(diary, closer(SAY.minChecked), "2026-12-09"), null, "said once, not every run");
+  assert.match(secondBlock(closer(SAY.minChecked), diary), /The model decides\.<\/b> Since 2026-12-09/);
+
+  // The diary's keeper of patterns does not mistake this entry for a pattern that stopped holding.
+  assert.equal(keepDiary(diary, { questions: [], cases: 0 } as any, [], "2026-12-10").length, 0);
+  assert.equal(modelHasSay(diary), true);
+
+  const lost = keepSay(diary, further(SAY.minChecked), "2026-12-10")!;
+  assert.equal(lost.kind, "dropped");
+  assert.match(lost.text, /Took the say back from the AI model/);
+  assert.equal(modelHasSay(diary), false);
+  assert.match(secondBlock(further(SAY.minChecked), diary), /The statistics decide\.<\/b>.*It had the say and lost it on 2026-12-10\./s);
+  // And it can earn it again.
+  assert.equal(keepSay(diary, closer(SAY.minChecked), "2026-12-11")?.kind, "adopted");
+});
+
+test("with the say, the model's number becomes the stated one only on forecasts not yet sealed, and the statistics' number is kept and sealed", async () => {
+  const older = forecast({ id: "OLDER" });
+  const chain = [extendChain([], [older], "2026-12-08T00:08:00.000Z")!];
+  const made = forecast({ id: "NEWONE" });
+  const same = forecast({ id: "SAMEONE" });
+  const ledger = [older, made, same];
+  const opine: Opine = async (_, user) => (user.includes("SAMEONE") ? { probabilityPct: 60, reason: "Nothing moved me." } : { probabilityPct: 48, reason: "The hour now running has begun far below the spike." });
+  const steps = await secondOpinions([finding(older, 9)], ledger, snapshot, opine, AT, { fresh: new Set(["NEWONE", "SAMEONE"]), decides: true });
+
+  assert.deepEqual({ stated: made.probabilityPct, stats: made.statsPct, model: made.second?.pct }, { stated: 48, stats: 60, model: 48 });
+  assert.match(made.statement, /^48% likely that/);
+  assert.match(steps[0], /The model decided NEWONE \/ SOL: the statistics said 60%, the agent states the model's 48%\./);
+  assert.deepEqual({ stated: same.probabilityPct, stats: same.statsPct }, { stated: 60, stats: 60 });
+  assert.match(steps[1], /The model decided SAMEONE \/ SOL: it kept the statistics' 60%\./);
+  // A forecast sealed by an earlier run is never rewritten: the model's number sits beside it.
+  assert.deepEqual({ stated: older.probabilityPct, stats: older.statsPct, model: older.second?.pct }, { stated: 60, stats: undefined, model: 48 });
+  assert.match(older.statement, /^60% likely that/);
+  assert.match(steps[2], /Second opinion on OLDER \/ SOL: the statistics said 60%, the model said 48%\./);
+
+  const at = "2026-12-08T01:08:00.000Z";
+  extendChain(chain, ledger, at);
+  assert.equal(checkChain(chain, ledger).intact, true);
+  assert.match(sealed(made, at), /\|48\|37\|48% likely that.*\|stats:60\|second:48$/);
+  made.statsPct = 50; // the statistics' number cannot be changed afterwards either
+  assert.equal(checkChain(chain, ledger).intact, false);
+  made.statsPct = 60;
+
+  // Scored on the same forecast: the statistics by their own number, not by the stated one.
+  made.status = "miss";
+  const total = secondScore([made]);
+  assert.deepEqual({ moved: total.moved, decided: total.decided, stats: total.statsError?.toFixed(2), model: total.modelError?.toFixed(2) }, { moved: 1, decided: 1, stats: "36.00", model: "23.04" });
+
+  // Without the say, a forecast of this run keeps the statistics' number.
+  const plain = forecast({ id: "PLAINONE" });
+  await secondOpinions([], [plain], snapshot, opine, AT, { fresh: new Set(["PLAINONE"]) });
+  assert.deepEqual({ stated: plain.probabilityPct, stats: plain.statsPct, model: plain.second?.pct }, { stated: 60, stats: undefined, model: 48 });
+});
+
+test("the model is shown what the statistics do not use: the pool's hours and how earlier forecasts on that pool turned out", async () => {
+  const hour = Math.floor(Date.parse(AT) / 3_600_000) * 3600;
+  const pool = { name: "HOURS / SOL", address: "addr-HOURS", link: "" };
+  const now = forecast({ id: "HOURS", pool });
+  const ledger = [forecast({ id: "E1", pool, status: "miss" }), forecast({ id: "E2", pool, status: "hit" }), forecast({ id: "OTHER", status: "hit" }), now];
+  const withHours = { ...snapshot, pools: [{ address: "addr-HOURS", hourly: { call: "c", candles: [[hour - 7200, 0, 0, 0, 0, 1000.4], [hour - 3600, 0, 0, 0, 0, 9000], [hour, 0, 0, 0, 0, 120]] } }] } as any;
+  const asked: string[] = [];
+  const opine: Opine = async (system, user) => {
+    asked.push(user);
+    assert.match(system, /WHAT THE STATISTICS DO NOT USE/);
+    return { probabilityPct: 60, reason: "Nothing moved me." };
+  };
+  await secondOpinions([], ledger, withHours, opine, AT, { fresh: new Set(["HOURS"]) });
+  assert.equal(asked.length, 1);
+  assert.match(asked[0], /HOURS \/ SOL/);
+  assert.match(asked[0], /finished hours; an hour with no trades is left out\): 23:00 1000, 00:00 9000; the hour now running, 6 minutes in: 120/);
+  assert.match(asked[0], /earlier forecasts of this kind on this same pool: 2 checked, 1 came true \(the statistics had stated about 60% on them\)/);
+  assert.match(asked[0], /The statistics state: 60%\.$/);
 });
