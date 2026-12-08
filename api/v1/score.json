@@ -1,7 +1,7 @@
 {
-  "about": "Daily Move: how the agent's percentages compare with three ways of guessing without looking at the pool, on the same checked forecasts (current rules).",
+  "about": "Daily Move: how the agent's percentages compare with four ways of guessing without looking at the pool, on the same checked forecasts (current rules).",
   "notice": "Forecasts about trading volume in Solana pools, never about prices. Not advice to buy or sell. Offered as they are, with no promise that they are right or available.",
-  "asOf": "2026-12-08T09:07:27.261Z",
+  "asOf": "2026-12-08T09:42:28.809Z",
   "made": 530,
   "open": 67,
   "checked": 463,
@@ -22,8 +22,18 @@
       "id": "own",
       "name": "Always saying how often these forecasts came true",
       "error": 24
+    },
+    {
+      "id": "speed",
+      "name": "Always saying how often forecasts of that speed came true",
+      "error": 23.4
     }
   ],
-  "closerThanBestPlainGuessPct": 4.1,
+  "closerThanBestPlainGuessPct": 1.6,
+  "onSolanaBeforeOutcome": {
+    "checked": 68,
+    "agentError": 19.2,
+    "closerThanBestPlainGuessPct": -16.2
+  },
   "everyForecast": "https://daily-move.github.io/daily-move/forecasts.json"
 }

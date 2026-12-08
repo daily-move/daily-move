@@ -186,16 +186,16 @@
   <div class="top">
     <span class="brand">Daily Move</span>
     <nav class="where" aria-label="Pages"><a href="index.html">Last run</a><a href="record.html" aria-current="page">Full record</a></nav>
-    <span class="live" style="animation:none">As of 8 Dec, 09:15 UTC</span>
+    <span class="live" style="animation:none">As of 8 Dec, 09:42 UTC</span>
   </div>
 
   <section class="box answer">
-    <div class="meter up">
-      <b class="num" aria-label="4%">▲ 4%</b><span>better than a plain guess<button class="q" aria-label="How the score works" data-help="skill">?</button></span><small class="num">463 forecasts checked under its current rules</small>
+    <div class="meter down">
+      <b class="num" aria-label="16%">▼ 16%</b><span>worse than a plain guess<button class="q" aria-label="How the score works" data-help="skill">?</button></span><small class="num">68 forecasts checked that were on Solana before their outcome</small>
     </div>
     <div>
       <h1>Every forecast the agent has made, with the misses left in.</h1>
-      <p>Over 463 checked forecasts its percentages were 4% closer to what happened than a plain guess. Under its first rules it was 5% better than a plain guess over 251 forecasts; those stay on the record.</p>
+      <p>Over 68 checked forecasts its percentages were 16% further from what happened than a plain guess. The misses stay on the record. The score on top counts only forecasts written down before their period began and whose fingerprint was on Solana before their outcome: for those, nobody has to take the agent's word that the forecast came first. Counting all 463 checked forecasts under its current rules, including those from before the hourly Solana stamps began, it was 2% better than a plain guess. Under its first rules it was 5% worse than a plain guess over 251 forecasts; those stay on the record.</p>
       <div class="facts">
         <span class="fact"><b class="num">819</b> forecasts made</span>
         <span class="fact"><b class="num">714</b> checked in all</span>
@@ -210,16 +210,16 @@
       <div class="legend"><span><i></i>what it said</span><span><i class="h"></i>what happened</span></div><p class="tip"><span>Each forecast is written down once, before the outcome is known. Its words and its percentage are never changed; the outcome and its proof are added when it is checked.</span></p></div></section>
 
   <section class="part"><div class="box"><h2 class="h">The agent against a plain guess</h2>
-      <p class="small">A plain guess does not look at the pool. Here are three, scored on the same 463 checked forecasts as the agent. Error runs from 0 (always right) to 100 (always wrong): shorter is better. The agent's score is measured against the best of the three, and the last one is only known afterwards.</p>
-      <div class="cal"><div><div class="t"><span>The agent</span><span class="small">error <b class="num">23.0</b></span></div><div class="b h" style="width:74%"></div></div><div><div class="t"><span>Always saying 50%</span><span class="small">error <b class="num">25.0</b></span></div><div class="b" style="width:80%"></div></div><div><div class="t"><span>Always saying the usual rate for any pool</span><span class="small">error <b class="num">31.1</b></span></div><div class="b" style="width:100%"></div></div><div><div class="t"><span>Always saying how often these forecasts came true</span><span class="small">error <b class="num">24.0</b></span></div><div class="b" style="width:77%"></div></div></div>
-      <p class="small">The agent is ahead of all three.</p></div></section>
+      <p class="small">A plain guess does not look at the pool. Here are four, scored on the same 463 checked forecasts as the agent. Error runs from 0 (always right) to 100 (always wrong): shorter is better. The agent's score is measured against the best of them, and the last two are only known afterwards.</p>
+      <div class="cal"><div><div class="t"><span>The agent</span><span class="small">error <b class="num">23.0</b></span></div><div class="b h" style="width:74%"></div></div><div><div class="t"><span>Always saying 50%</span><span class="small">error <b class="num">25.0</b></span></div><div class="b" style="width:80%"></div></div><div><div class="t"><span>Always saying the usual rate for any pool</span><span class="small">error <b class="num">31.1</b></span></div><div class="b" style="width:100%"></div></div><div><div class="t"><span>Always saying how often these forecasts came true</span><span class="small">error <b class="num">24.0</b></span></div><div class="b" style="width:77%"></div></div><div><div class="t"><span>Always saying how often forecasts of that speed came true</span><span class="small">error <b class="num">23.4</b></span></div><div class="b" style="width:75%"></div></div></div>
+      <p class="small">The agent is ahead of all four.</p></div></section>
 
   <section class="part"><div class="box"><h2 class="h">How sure is this score?</h2>
-      <p class="small">The checked forecasts are about 109 pools, and forecasts about the same pool tend to go the same way. Drawing the pools again at random 1,000 times, the score lands between <b class="num">0%</b> and <b class="num">+7%</b> in 19 draws out of 20. That range stays above zero.</p>
+      <p class="small">The checked forecasts are about 109 pools, and forecasts about the same pool tend to go the same way. Drawing the pools again at random 1,000 times, the score lands between <b class="num">−4%</b> and <b class="num">+5%</b> in 19 draws out of 20. That range includes zero: the lead may still be luck. The agent says so here.</p>
       <p class="small">The same score, by how fast the forecast is:</p><ul class="small plain"><li>Hour by hour: <b class="num">+9%</b> against a plain guess, over 315 forecasts.</li><li>In six-hour blocks: <b class="num">−12%</b> against a plain guess, over 123 forecasts. The agent has stopped forecasting at this speed.</li><li>Day by day: <b class="num">−54%</b> against a plain guess, over 25 forecasts. The agent has stopped forecasting at this speed.</li></ul></div></section>
 
   <section class="part"><div class="box"><h2 class="h">The model's second opinion</h2>
-      <p class="small">The forecasts start as statistics. On up to 4 new forecasts each hour the AI model reads what the statistics do not use (the pool's volume hour by hour, and how earlier forecasts on that pool turned out) and states its own percentage before the outcome is known. Both numbers are in the record, and both are scored here on the same forecasts.</p><p class="small"><b>The statistics decide.</b> The rule: when 30 second opinions are checked and the model's numbers are closer to what happened than the statistics', the model's percentage becomes the stated one on the new forecasts it studies. Checked so far: 8 of 30.</p>
+      <p class="small">The forecasts start as statistics. On up to 8 new forecasts each hour the AI model reads what the statistics do not use (the pool's volume hour by hour, and how earlier forecasts on that pool turned out) and states its own percentage before the outcome is known. Both numbers are in the record, and both are scored here on the same forecasts.</p><p class="small"><b>The statistics decide.</b> The rule: when 30 second opinions are checked and the model's numbers are closer to what happened than the statistics', the model's percentage becomes the stated one on the new forecasts it studies. Checked so far: 8 of 30.</p>
       <div class="cal"><div><div class="t"><span>The statistics</span><span class="small">error <b class="num">26.7</b></span></div><div class="b" style="width:100%"></div></div><div><div class="t"><span>The model</span><span class="small">error <b class="num">26.7</b></span></div><div class="b h" style="width:100%"></div></div></div>
       <p class="small">8 checked of 10 given; the model changed the number on 0 of them. Only 8 checked so far: too few to say who is closer.</p></div></section>
 
@@ -246,7 +246,7 @@
         <p><span class="tag hit">✓ Stamped on Solana</span> The agent has written 10 fingerprints of this record into Solana, where it cannot change them. The latest, on 8 Dec, 09:07 UTC, covers the first 819 forecasts.</p>
         <p class="small"><a class="btn sm" href="https://solscan.io/tx/39qDxLyciADpmfmVd97P75vRyyMbFBASmcNgYD2DBz4VW8nAPhbJPSf2MGe5dLAi5D2W6HtfWKFGv97zV6xavYWZ" target="_blank" rel="noopener noreferrer">See the transaction on Solana ↗</a></p>
         <p class="small">To check it yourself: the memo of that transaction must read <code>daily-move record 819 60168fad1e96ef2bb19e2076351888d17905b5769c126f1438f42c79aab3694f</code>, signed by <code>J2AdWqg83bMGZ57FTxrPNfWHf1NDkJ7nCsEPQDoabw5D</code>.</p>
-        <p><b>Forecasts that were on Solana before their outcome: <span class="num">68</span>.</b> For these, nobody has to take the agent's word that the forecast came first: its fingerprint was in a Solana transaction before the period that decided it was over. On those alone its percentages were <b class="num">−12%</b> against a plain guess.</p>
+        <p><b>Forecasts that were on Solana before their outcome: <span class="num">68</span>.</b> For these, nobody has to take the agent's word that the forecast came first: its fingerprint was in a Solana transaction before the period that decided it was over. On those alone its percentages were <b class="num">−16%</b> against a plain guess.</p>
         <p class="small">Since 8 Dec, 02:00 UTC the agent only forecasts periods that have not begun. Before that, 56 forecasts under the current rules were written down after their period had started, using only data from before it. They stay on the record and in the score.</p>
         <p class="small">Sealing began on 6 Dec, 19:06 UTC; the forecasts made before that were sealed together then. Forecasts written down before 13:00 UTC on 6 Dec have no saved run file.</p></div></section>
 
@@ -2481,7 +2481,7 @@
 </main>
 <script>
   var HELP = {
-    skill: ["How the score works", "Each forecast is a percentage. The score measures how far those percentages were from what happened, and compares that with a plain guess: guessing without looking at the pool. Three plain guesses are tried (always 50%; the usual rate for any pool; how often these forecasts came true, which is only known afterwards) and the agent is measured against whichever did best. Above zero is better than that, below zero is worse."],
+    skill: ["How the score works", "Each forecast is a percentage. The score measures how far those percentages were from what happened, and compares that with a plain guess: guessing without looking at the pool. Four plain guesses are tried (always 50%; the usual rate for any pool; how often these forecasts came true; how often forecasts of the same speed came true; the last two are only known afterwards) and the agent is measured against whichever did best. Once the record is stamped on Solana, the score on top counts only forecasts that were on Solana before their outcome. Above zero is better than that, below zero is worse."],
     cal: ["How to read this", "If the agent says 36% many times, it should happen about 36% of the time. The closer the two bars, the more its numbers can be trusted."],
     pattern: ["Pattern", "A rule the agent found in past data, such as: a pool that just had a volume spike usually calms down soon."],
     retired: ["Retired", "The agent stops making forecasts with that pattern and says so in public. It does not delete the misses."]
