@@ -67,7 +67,7 @@ npm run doctor              (says what is in place and what is missing)
 npm test
 ```
 
-Without a CoinGecko key it falls back to the public data and watches far fewer pools. Without a model key it still forecasts and checks, but writes no post.
+Without a CoinGecko key it falls back to the public data, watches far fewer pools, and a run takes several minutes because the public API allows only a few requests a minute. Without `npm run history` first, a run makes no forecasts. Without a model key it still forecasts and checks, but writes no post.
 
 The writing model is reached in one of two ways. With `ANTHROPIC_API_KEY` set, through the Anthropic API (needed on a server). Without it, through Claude Code if it is installed and signed in on the computer (`src/claude-code.ts`): the model gets no tools, only the text of the findings, and must answer in a fixed JSON shape. Either way every figure it writes is checked against the data before the post is shown.
 

@@ -197,6 +197,9 @@ if (isMain) {
   const client = clientFromEnv();
   // With a key the agent can watch far more pools; without one the public fallback allows about 20.
   const wide = client.plan !== "none";
+  // Said at the start, so nobody watches a silent screen wondering whether it hung.
+  console.log(wide ? "Running. This takes two to three minutes; the steps are printed at the end." : "Running without a CoinGecko key: public data, one request every 2.5 seconds. This takes several minutes; the steps are printed at the end.");
+  if (!history) console.log("No history learned yet (npm run history): this run reads the market and writes a card, but makes no forecasts.");
   // Two ways to reach the model: an API key, or Claude Code signed in on this computer. The key wins when both are there.
   const claude = process.env.ANTHROPIC_API_KEY ? null : claudePath();
   const run = await runOnce(brief, client, claude ? askClaudeCode({ path: claude }) : askClaude(), () => new Date(), memory, {
