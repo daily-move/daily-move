@@ -11,7 +11,9 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { dueAt, score, underCurrentRules } from "./ledger.ts";
+import { dueAt, provenBeforeOutcome, score, underCurrentRules } from "./ledger.ts";
+import type { Seal } from "./chain.ts";
+import type { Stamp } from "./solana.ts";
 import { expectOf, type Forecast } from "./patterns.ts";
 import { feedXml } from "./feed.ts";
 
@@ -87,15 +89,18 @@ export interface ScoreApi {
   plainGuesses: { id: string; name: string; error: number }[];
   /** Above 0: closer to what happened than the best plain guess. Below 0: further. */
   closerThanBestPlainGuessPct: number | null;
+  /** The same, counting only forecasts written down before their period began and stamped on Solana before their outcome. The pages' headline. */
+  onSolanaBeforeOutcome: { checked: number; agentError: number | null; closerThanBestPlainGuessPct: number | null } | null;
   everyForecast: string;
 }
 
 const one = (value: number) => Math.round(value * 1000) / 10;
 
-export function scoreApi(ledger: Forecast[], now: Date): ScoreApi {
+export function scoreApi(ledger: Forecast[], now: Date, chain: Seal[] = [], stamps: Stamp[] = []): ScoreApi {
   const total = score(underCurrentRules(ledger));
+  const proven = stamps.length ? score(provenBeforeOutcome(ledger, chain, stamps)) : null;
   return {
-    about: "Daily Move: how the agent's percentages compare with three ways of guessing without looking at the pool, on the same checked forecasts (current rules).",
+    about: "Daily Move: how the agent's percentages compare with four ways of guessing without looking at the pool, on the same checked forecasts (current rules).",
     notice: NOTICE,
     asOf: now.toISOString(),
     made: total.made,
@@ -105,15 +110,16 @@ export function scoreApi(ledger: Forecast[], now: Date): ScoreApi {
     agentError: total.brier === null ? null : one(total.brier),
     plainGuesses: total.rivals.map((r) => ({ id: r.id, name: r.name, error: one(r.brier) })),
     closerThanBestPlainGuessPct: total.skill === null ? null : one(total.skill),
+    onSolanaBeforeOutcome: proven ? { checked: proven.settled, agentError: proven.brier === null ? null : one(proven.brier), closerThanBestPlainGuessPct: proven.skill === null ? null : one(proven.skill) } : null,
     everyForecast: `${SITE}forecasts.json`,
   };
 }
 
 /** Writes both files under the site folder, where the publishing step picks them up. */
-export function writeApi(siteFolder: string, ledger: Forecast[], now: Date): void {
+export function writeApi(siteFolder: string, ledger: Forecast[], now: Date, chain: Seal[] = [], stamps: Stamp[] = []): void {
   const folder = join(siteFolder, "api", API_VERSION);
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "open.json"), JSON.stringify(openApi(ledger, now), null, 2));
-  writeFileSync(join(folder, "score.json"), JSON.stringify(scoreApi(ledger, now), null, 2));
+  writeFileSync(join(folder, "score.json"), JSON.stringify(scoreApi(ledger, now, chain, stamps), null, 2));
   writeFileSync(join(folder, "feed.xml"), feedXml(ledger, now));
 }

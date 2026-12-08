@@ -148,7 +148,7 @@ export interface Score {
 }
 
 export interface Rival {
-  id: "coin" | "usual" | "own";
+  id: "coin" | "usual" | "own" | "speed";
   name: string;
   brier: number;
 }
@@ -164,11 +164,25 @@ export function score(ledger: Forecast[]): Score {
   // that are already unusual. So it is also compared with a coin, and with someone who knew beforehand
   // how often its forecasts would come true and always said that. The best of the three is the bar.
   const rate = settled.length ? settled.filter((f) => f.status === "hit").length / settled.length : 0;
+  // A fourth guess knows one thing more: how fast the forecast is (hourly, six-hourly, daily), and says how often
+  // forecasts of that speed came true. An independent review (8 Dec 2026) showed it beat the agent where the first three did not.
+  const speeds = new Map<string, { n: number; hits: number }>();
+  for (const f of settled) {
+    const speed = speeds.get(f.grain ?? "day") ?? { n: 0, hits: 0 };
+    speed.n++;
+    speed.hits += outcome(f);
+    speeds.set(f.grain ?? "day", speed);
+  }
+  const speedRate = (f: Forecast) => {
+    const speed = speeds.get(f.grain ?? "day") as { n: number; hits: number };
+    return speed.hits / speed.n;
+  };
   const rivals: Rival[] = settled.length
     ? [
         { id: "coin", name: "Always saying 50%", brier: 0.25 },
         { id: "usual", name: "Always saying the usual rate for any pool", brier: mean(settled.map((f) => (f.basePct / 100 - outcome(f)) ** 2)) as number },
         { id: "own", name: "Always saying how often these forecasts came true", brier: rate * (1 - rate) },
+        { id: "speed", name: "Always saying how often forecasts of that speed came true", brier: mean(settled.map((f) => (speedRate(f) - outcome(f)) ** 2)) as number },
       ]
     : [];
   const baseBrier = rivals.length ? Math.min(...rivals.map((r) => r.brier)) : null;
@@ -375,4 +389,17 @@ export function pausedSpeeds(ledger: Forecast[], diary: DiaryEntry[]): Set<strin
     paused.add(speedKey(speed.id));
   }
   return paused;
+}
+
+// ---------- the strictest set: what nobody has to take the agent's word for ----------
+
+/**
+ * The checked forecasts under the current rules that were written down before their period began, and that were
+ * inside a fingerprint on Solana before the period that decided them was over. The pages put the score of these on top.
+ */
+export function provenBeforeOutcome(ledger: Forecast[], chain: { hash: string }[], stamps: { hash: string; upTo: number; at: string }[]): Forecast[] {
+  const sealed = new Set(chain.map((seal) => seal.hash));
+  const good = stamps.filter((stamp) => sealed.has(stamp.hash));
+  const begins = (f: Forecast) => (f.grain && f.grain !== "day" ? (f.checkStart ?? 0) * 1000 : Date.parse(`${f.checkDay}T00:00:00Z`));
+  return ledger.filter((f, index) => f.rules === RULES && decided(f) && Date.parse(f.madeAt) < begins(f) && good.some((stamp) => index < stamp.upTo && Date.parse(stamp.at) < dueAt(f)));
 }

@@ -53,7 +53,7 @@ RULES
 - reason: one short sentence naming the fact that moved you, or saying that nothing did. No figures that are not in the facts. Nothing about prices, and nothing that reads as advice to buy or sell.
 - Your number is published, written into a record that cannot be changed, and scored against what happens.`;
 
-export const MAX_OPINIONS = 4; // per run: each one is a call to the model
+export const MAX_OPINIONS = 8; // per run: each one is a call to the model
 const HOURS_SHOWN = 12;
 
 const checked = (f: Forecast) => f.status === "hit" || f.status === "miss";

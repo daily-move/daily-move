@@ -63,7 +63,7 @@ test("score.json gives the agent's error beside the three plain guesses, and cla
   assert.equal(api.made, 21);
   assert.equal(api.checked, 20);
   assert.equal(api.happened, 14);
-  assert.deepEqual(api.plainGuesses.map((g) => g.id), ["coin", "usual", "own"]);
+  assert.deepEqual(api.plainGuesses.map((g) => g.id), ["coin", "usual", "own", "speed"]);
   assert.equal(api.plainGuesses[0].error, 25);
   assert.ok(api.agentError! < Math.min(...api.plainGuesses.map((g) => g.error)));
   assert.ok(api.closerThanBestPlainGuessPct! > 0);

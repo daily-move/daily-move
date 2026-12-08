@@ -89,7 +89,7 @@ export function doubtBlock(judged: Forecast[], stopped: ReadonlySet<string> = ne
       ${
         range
           ? `<p class="small">The checked forecasts are about ${plural(range.pools, "pool")}, and forecasts about the same pool tend to go the same way. Drawing the pools again at random ${count(range.rounds)} times, the score lands between <b class="num">${signed(range.low)}</b> and <b class="num">${signed(range.high)}</b> in 19 draws out of 20. ${
-              range.low <= 0 ? (range.high <= 0 ? "That range is not above zero: the agent is not ahead of a plain guess." : "That range includes zero: the lead may still be luck. The agent says so here.") : "That range stays above zero."
+              Math.round(range.low * 100) <= 0 ? (Math.round(range.high * 100) <= 0 ? "That range is not above zero: the agent is not ahead of a plain guess." : "That range includes zero: the lead may still be luck. The agent says so here.") : "That range stays above zero."
             }</p>`
           : ""
       }

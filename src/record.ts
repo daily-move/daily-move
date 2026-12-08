@@ -9,6 +9,8 @@ import { checkChain, readChain, type Seal } from "./chain.ts";
 import { explorerLink, readStamps, type Stamp } from "./solana.ts";
 import { secondBlock } from "./second.ts";
 import { doubtBlock, lateLine, stampedBlock } from "./doubt.ts";
+import { provenBeforeOutcome } from "./ledger.ts";
+import { PROVEN_BASIS, widerLine } from "./page.ts";
 import { calibration, dueAt, pausedSpeeds, readDiary, readLedger, score, standings, type DiaryEntry } from "./ledger.ts";
 import { CSS, FILE_LINKS, HELP_SCRIPT, calibrationBars, clock, count, dayOf, esc, help, money, earlierLine, judgedOf, meter, pagesNav, plural, poolLink, proofBlock, rivalBlock, standingRow, TERMS_LINE, tip, verdictOf, type Links } from "./page.ts";
 import { RULES, baseLabelOf, type Forecast } from "./patterns.ts";
@@ -58,6 +60,8 @@ export function renderRecord(input: RecordInput): string {
   const { ledger, diary, now } = input;
   const { judged, earlier } = judgedOf(ledger);
   const total = score(judged);
+  const proven = input.stamps?.length ? score(provenBeforeOutcome(ledger, input.chain ?? [], input.stamps)) : null;
+  const head = proven ?? total;
   const all = score(ledger);
   const live = standings(judged).filter((s) => s.settled > 0);
   const seal = checkChain(input.chain ?? [], ledger);
@@ -71,7 +75,7 @@ export function renderRecord(input: RecordInput): string {
   const shown = [...hits.slice(0, ROWS_SHOWN), ...misses.slice(0, ROWS_SHOWN), ...open.slice(0, ROWS_SHOWN)];
   const cut = [hits, misses, open].some((list) => list.length > ROWS_SHOWN);
 
-  const verdict = `${verdictOf(total)}${earlier.length ? ` ${earlierLine(score(earlier))}` : ""}`;
+  const verdict = `${verdictOf(head)}${proven ? ` ${widerLine(total)}` : ""}${earlier.length ? ` ${earlierLine(score(earlier))}` : ""}`;
 
   const aboutModel = (entry: DiaryEntry) => entry.key.startsWith("model:");
   const changes = diary.filter((entry) => entry.kind !== "adopted" || aboutModel(entry)).reverse();
@@ -97,7 +101,7 @@ export function renderRecord(input: RecordInput): string {
   </div>
 
   <section class="box answer">
-    ${meter(total)}
+    ${meter(head, proven ? PROVEN_BASIS : undefined)}
     <div>
       <h1>Every forecast the agent has made, with the misses left in.</h1>
       <p>${verdict}</p>

@@ -8,10 +8,12 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { figuresIn, POST_LIMIT } from "./card.ts";
-import { calibration, dueAt, publicRequest, readLedger, score, standings, underCurrentRules, underFirstRules, type Bucket, type Score, type Standing } from "./ledger.ts";
+import { calibration, dueAt, provenBeforeOutcome, publicRequest, readLedger, score, standings, underCurrentRules, underFirstRules, type Bucket, type Score, type Standing } from "./ledger.ts";
 import { grainOf, horizonLabelOf, baseLabelOf, isoDay, isoHour, type Forecast } from "./patterns.ts";
 import type { Call } from "./coingecko.ts";
 import { searchBlock } from "./search.ts";
+import { readChain, type Seal } from "./chain.ts";
+import { readStamps, type Stamp } from "./solana.ts";
 import type { Run, RunStats } from "./run.ts";
 
 export interface Decision {
@@ -44,6 +46,8 @@ export interface PageInput {
   decision?: Decision | null;
   edit?: PostEdit | null;
   links?: Links;
+  chain?: Seal[]; // with the stamps: the score on top counts only forecasts that were on Solana before their outcome
+  stamps?: Stamp[];
 }
 
 const STALE_MS = 2 * 3_600_000; // a run older than this means the agent is not running hourly
@@ -157,14 +161,22 @@ export function verdictOf(total: Score): string {
 }
 
 /** The score as one figure: how its percentages compare with always saying the plain rate. */
-export function meter(total: Score): string {
+export const PROVEN_BASIS = "that were on Solana before their outcome";
+/** Said beside a headline that counts only the proven forecasts: what they are, and the wider count. */
+export function widerLine(all: Score): string {
+  const what = "The score on top counts only forecasts written down before their period began and whose fingerprint was on Solana before their outcome: for those, nobody has to take the agent's word that the forecast came first.";
+  if (all.skill === null || all.settled < MIN_TO_SCORE) return what;
+  return `${what} Counting all ${plural(all.settled, "checked forecast")} under its current rules, including those from before the hourly Solana stamps began, it was ${Math.round(Math.abs(all.skill) * 100)}% ${all.skill >= 0 ? "better" : "worse"} than a plain guess.`;
+}
+
+export function meter(total: Score, basis = "under its current rules"): string {
   const scored = total.skill !== null && total.settled >= MIN_TO_SCORE;
   const pct = scored ? Math.round(Math.abs(total.skill as number) * 100) : 0;
   const better = scored && (total.skill as number) >= 0;
   const figure = scored ? `${better ? "▲" : "▼"} ${pct}%` : "–";
   const words = scored ? `${better ? "better" : "worse"} than a plain guess` : total.settled ? "too early to score" : "nothing checked yet";
   return `<div class="meter ${scored ? (better ? "up" : "down") : "none"}">
-      <b class="num"${scored ? ` aria-label="${pct}%"` : ""}>${figure}</b><span>${words}${help("skill", "How the score works")}</span><small class="num">${plural(total.settled, "forecast")} checked under its current rules</small>
+      <b class="num"${scored ? ` aria-label="${pct}%"` : ""}>${figure}</b><span>${words}${help("skill", "How the score works")}</span><small class="num">${plural(total.settled, "forecast")} checked ${basis}</small>
     </div>`;
 }
 
@@ -210,6 +222,8 @@ export function watchBlock(ledger: Forecast[], now: Date): string {
 }
 
 /** Three ways of guessing without looking at the pool, scored on the same forecasts as the agent. */
+const NUMBER_WORDS = ["none", "one", "two", "three", "four", "five"];
+
 export function rivalBlock(total: Score): string {
   if (total.brier === null || total.baseBrier === null || total.settled < MIN_TO_SCORE) return "";
   const agent = total.brier * 100;
@@ -218,9 +232,9 @@ export function rivalBlock(total: Score): string {
     `<div><div class="t"><span>${name}</span><span class="small">error <b class="num">${value.toFixed(1)}</b></span></div><div class="b${cls}" style="width:${((value / top) * 100).toFixed(0)}%"></div></div>`;
   const beaten = total.rivals.filter((r) => agent < r.brier * 100).length;
   return `<h2 class="h">The agent against a plain guess</h2>
-      <p class="small">A plain guess does not look at the pool. Here are three, scored on the same ${plural(total.settled, "checked forecast")} as the agent. Error runs from 0 (always right) to 100 (always wrong): shorter is better. The agent's score is measured against the best of the three, and the last one is only known afterwards.</p>
+      <p class="small">A plain guess does not look at the pool. Here are ${NUMBER_WORDS[total.rivals.length] ?? total.rivals.length}, scored on the same ${plural(total.settled, "checked forecast")} as the agent. Error runs from 0 (always right) to 100 (always wrong): shorter is better. The agent's score is measured against the best of them, and the last two are only known afterwards.</p>
       <div class="cal">${bar("The agent", agent, " h")}${total.rivals.map((r) => bar(esc(r.name), r.brier * 100, "")).join("")}</div>
-      <p class="small">${beaten === total.rivals.length ? "The agent is ahead of all three." : beaten === 0 ? "The plain guess is ahead. The agent says so here." : `The agent is ahead of ${beaten} of the ${total.rivals.length}. The plain guess is ahead. The agent says so here.`}</p>`;
+      <p class="small">${beaten === total.rivals.length ? `The agent is ahead of all ${NUMBER_WORDS[total.rivals.length] ?? total.rivals.length}.` : beaten === 0 ? "The plain guess is ahead. The agent says so here." : `The agent is ahead of ${beaten} of the ${total.rivals.length}. The plain guess is ahead. The agent says so here.`}</p>`;
 }
 
 /** What the pages promise and do not promise, in one line. */
@@ -285,7 +299,7 @@ function resultRow(f: Forecast): string {
         <div class="vol" aria-label="${esc(volume)} before and after"><span>Before</span><i style="width:${Math.max(2, (before / top) * 100).toFixed(0)}%"></i><span class="num">${money(before)}</span><span>After</span><i class="after" style="width:${Math.max(2, (after / top) * 100).toFixed(0)}%"></i><span class="num">${money(after)}</span></div>${proofBlock(f)}</li>`;
 }
 
-function checkedStep(run: Run, ledger: Forecast[], total: Score): Step {
+function checkedStep(run: Run, ledger: Forecast[], total: Score, wider = ""): Step {
   // The record holds the fullest copy of each forecast, proof included.
   const onRecord = new Map(ledger.map((f) => [f.id, f]));
   const decided = run.settled.map((f) => onRecord.get(f.id) ?? f).filter((f) => f.status === "hit" || f.status === "miss");
@@ -303,7 +317,7 @@ function checkedStep(run: Run, ledger: Forecast[], total: Score): Step {
     outcome: decided.length ? `${plural(decided.length, "forecast")} checked against the data` : "No forecast was due yet",
     state: "✓ Done",
     title: decided.length ? `${plural(decided.length, "forecast")} came due. What it forecast happened in ${count(hits.length)} and did not in ${count(misses.length)}.` : "No forecast came due this hour.",
-    body: `<p class="lead">${verdictOf(total)}</p>
+    body: `<p class="lead">${verdictOf(total)}</p>${wider ? `<p class="small">${wider}</p>` : ""}
       ${bars || results ? `<div class="two"><div>${bars}</div><div>${results}</div></div>` : ""}
       ${tip("A forecast of 30% is meant to fail most of the time. What counts is whether things it calls 30% happen about 30% of the time.")}`,
   };
@@ -455,9 +469,11 @@ export function renderPage(input: PageInput): string {
   const { run, ledger, now } = input;
   const { judged, earlier } = judgedOf(ledger);
   const total = score(judged);
+  const proven = input.stamps?.length ? score(provenBeforeOutcome(ledger, input.chain ?? [], input.stamps)) : null;
+  const head = proven ?? total;
   const first = score(earlier);
   const stats = statsOf(run);
-  const steps = [checkedStep(run, judged, total), marketStep(stats, run.calls), mindStep(run, judged, stats), forecastStep(run, stats), postStep(input)];
+  const steps = [checkedStep(run, judged, head, proven ? widerLine(total) : ""), marketStep(stats, run.calls), mindStep(run, judged, stats), forecastStep(run, stats), postStep(input)];
   const finished = new Date(run.finishedAt);
   const stale = now.getTime() - finished.getTime() > STALE_MS;
   const waiting = steps[4].kind === "waiting";
@@ -507,7 +523,7 @@ export function renderPage(input: PageInput): string {
   </div>
 
   <section class="box answer">
-    ${meter(total)}
+    ${meter(head, proven ? PROVEN_BASIS : undefined)}
     <div>
       <h1>${esc(headline(run))}</h1>
       <p>${waiting ? (input.canDecide ? "A post is drafted and waits for you. Nothing is posted on its own." : "A post is drafted and waits for its owner to approve it. Nothing is posted on its own.") : input.canDecide ? "Nothing needs you right now. It checks itself every hour and keeps the misses on the record." : "It checks itself every hour and keeps the misses on the record."}${earlier.length ? ` ${esc(earlierLine(first))}` : ""}</p>
@@ -754,7 +770,7 @@ export const SCRIPT = `
 // The help marks, the copy button and the creator's choices. Shared by both pages.
 export const HELP_SCRIPT = `
   var HELP = {
-    skill: ["How the score works", "Each forecast is a percentage. The score measures how far those percentages were from what happened, and compares that with a plain guess: guessing without looking at the pool. Three plain guesses are tried (always 50%; the usual rate for any pool; how often these forecasts came true, which is only known afterwards) and the agent is measured against whichever did best. Above zero is better than that, below zero is worse."],
+    skill: ["How the score works", "Each forecast is a percentage. The score measures how far those percentages were from what happened, and compares that with a plain guess: guessing without looking at the pool. Four plain guesses are tried (always 50%; the usual rate for any pool; how often these forecasts came true; how often forecasts of the same speed came true; the last two are only known afterwards) and the agent is measured against whichever did best. Once the record is stamped on Solana, the score on top counts only forecasts that were on Solana before their outcome. Above zero is better than that, below zero is worse."],
     cal: ["How to read this", "If the agent says 36% many times, it should happen about 36% of the time. The closer the two bars, the more its numbers can be trusted."],
     pattern: ["Pattern", "A rule the agent found in past data, such as: a pool that just had a volume spike usually calms down soon."],
     retired: ["Retired", "The agent stops making forecasts with that pattern and says so in public. It does not delete the misses."]
@@ -839,7 +855,7 @@ export function nextHourlyRun(now: Date): Date {
 export function buildPage(root: string, now = new Date(), extra: Pick<PageInput, "canDecide" | "decision" | "edit" | "links"> = {}): string | null {
   const run = latestRun(root);
   if (!run) return null;
-  return renderPage({ run, ledger: readLedger(join(root, "data", "forecasts.json")), now, nextRunAt: nextHourlyRun(now), ...extra });
+  return renderPage({ run, ledger: readLedger(join(root, "data", "forecasts.json")), now, nextRunAt: nextHourlyRun(now), chain: readChain(join(root, "data", "chain.json")), stamps: readStamps(join(root, "data", "stamps.json")), ...extra });
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];

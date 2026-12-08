@@ -260,7 +260,7 @@ if (isMain) {
     mkdirSync(join(root, "data", "site"), { recursive: true });
     writeFileSync(join(root, "data", "site", "index.html"), page);
     writeFileSync(join(root, "data", "site", "record.html"), buildRecord(root));
-    writeApi(join(root, "data", "site"), readLedger(ledgerFile), new Date());
+    writeApi(join(root, "data", "site"), readLedger(ledgerFile), new Date(), readChain(chainFile), readStamps(join(root, "data", "stamps.json")));
     // Once the public pages are set up (npm run publish), every run refreshes them. A failure here never stops a run.
     if (isSetUp(root)) {
       try {
