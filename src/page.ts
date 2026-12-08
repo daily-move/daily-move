@@ -163,7 +163,7 @@ export function meter(total: Score): string {
   const figure = scored ? `${better ? "▲" : "▼"} ${pct}%` : "–";
   const words = scored ? `${better ? "better" : "worse"} than a plain guess` : total.settled ? "too early to score" : "nothing checked yet";
   return `<div class="meter ${scored ? (better ? "up" : "down") : "none"}">
-      <b class="num"${scored ? ` aria-label="${pct}%"` : ""}>${figure}</b><span>${words}${help("skill", "How the score works")}</span><small class="num">${plural(total.settled, "forecast")} checked</small>
+      <b class="num"${scored ? ` aria-label="${pct}%"` : ""}>${figure}</b><span>${words}${help("skill", "How the score works")}</span><small class="num">${plural(total.settled, "forecast")} checked under its current rules</small>
     </div>`;
 }
 
@@ -511,7 +511,7 @@ export function renderPage(input: PageInput): string {
       <p>${waiting ? (input.canDecide ? "A post is drafted and waits for you. Nothing is posted on its own." : "A post is drafted and waits for its owner to approve it. Nothing is posted on its own.") : input.canDecide ? "Nothing needs you right now. It checks itself every hour and keeps the misses on the record." : "It checks itself every hour and keeps the misses on the record."}${earlier.length ? ` ${esc(earlierLine(first))}` : ""}</p>
       <div class="facts">
         <span class="fact"><b class="num">${count(made.made)}</b> forecasts made</span>
-        <span class="fact"><b class="num">${count(made.settled)}</b> checked</span>
+        <span class="fact"><b class="num">${count(made.settled)}</b> checked in all</span>
         <span class="fact"><b class="num">${count(made.open)}</b> still open</span>
         <span class="fact"><b class="num">${count(retiredTotal)}</b> ${retiredTotal === 1 ? "pattern" : "patterns"} dropped</span>
       </div>

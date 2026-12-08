@@ -54,6 +54,14 @@ test("current rules: a forecast is about the last finished hour, never the one s
   assert.ok(forecastsFor(quietThenBurst("LIVE", RUNNING), learned, NOW).some((f) => f.day === "2026-11-04 14:00 UTC" && f.rules === undefined));
 });
 
+test("current rules: a forecast is only about a period that has not begun", () => {
+  const learned = learn(hourWorld(), NOW);
+  const made = forecastsFor(quietThenBurst("DONE", RUNNING - HOUR), learned, NOW, new Set(), NONE);
+  assert.ok(made.length > 0);
+  assert.ok(made.every((f) => (f.checkStart ?? 0) > RUNNING), "the hour that decides it starts after the hour now running");
+  assert.ok(made.every((f) => (f.checkStart ?? 0) * 1000 > Date.parse(f.madeAt)));
+});
+
 test("current rules: one forecast per pool and speed, where the first rules made one per horizon", () => {
   const learned = learn(hourWorld(), NOW);
   const pool = quietThenBurst("DONE", RUNNING - HOUR);

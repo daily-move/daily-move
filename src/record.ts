@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { checkChain, readChain, type Seal } from "./chain.ts";
 import { explorerLink, readStamps, type Stamp } from "./solana.ts";
 import { secondBlock } from "./second.ts";
+import { doubtBlock, lateLine, stampedBlock } from "./doubt.ts";
 import { calibration, dueAt, readDiary, readLedger, score, standings, type DiaryEntry } from "./ledger.ts";
 import { CSS, FILE_LINKS, HELP_SCRIPT, calibrationBars, clock, count, dayOf, esc, help, money, earlierLine, judgedOf, meter, pagesNav, plural, poolLink, proofBlock, rivalBlock, standingRow, TERMS_LINE, tip, verdictOf, type Links } from "./page.ts";
 import { RULES, baseLabelOf, type Forecast } from "./patterns.ts";
@@ -101,7 +102,7 @@ export function renderRecord(input: RecordInput): string {
       <p>${verdict}</p>
       <div class="facts">
         <span class="fact"><b class="num">${count(all.made)}</b> forecasts made</span>
-        <span class="fact"><b class="num">${count(all.settled)}</b> checked</span>
+        <span class="fact"><b class="num">${count(all.settled)}</b> checked in all</span>
         <span class="fact"><b class="num">${count(all.open)}</b> still open</span>
         <span class="fact"><b class="num">${count(retired)}</b> ${retired === 1 ? "pattern" : "patterns"} dropped</span>
       </div>
@@ -111,6 +112,8 @@ export function renderRecord(input: RecordInput): string {
   ${bars ? `<section class="part"><div class="box">${bars.replace("<h3>", '<h2 class="h">').replace("</h3>", "</h2>")}${tip("Each forecast is written down once, before the outcome is known. Its words and its percentage are never changed; the outcome and its proof are added when it is checked.")}</div></section>` : ""}
 
   ${rivalBlock(total) ? `<section class="part"><div class="box">${rivalBlock(total)}</div></section>` : ""}
+
+  ${doubtBlock(judged) ? `<section class="part"><div class="box">${doubtBlock(judged)}</div></section>` : ""}
 
   ${secondBlock(ledger) ? `<section class="part"><div class="box">${secondBlock(ledger)}</div></section>` : ""}
 
@@ -139,6 +142,8 @@ export function renderRecord(input: RecordInput): string {
         }</p>
         <p class="small">Latest fingerprint: <code>${esc(seal.head)}</code></p>
         ${stampBlock(input.chain ?? [], input.stamps ?? [])}
+        ${stampedBlock(ledger, input.chain ?? [], input.stamps ?? [])}
+        ${lateLine(ledger)}
         <p class="small">Sealing began on ${stamp(seal.since as string)}; the forecasts made before that were sealed together then. ${(input.stamps ?? []).length ? "" : "The fingerprint is not yet published anywhere outside this agent's own computer, so this shows the record is consistent, not that nobody could have rewritten all of it. "}Forecasts written down before 13:00 UTC on 6 Dec have no saved run file.</p>`
   }</div></section>
 
@@ -170,6 +175,8 @@ export function renderRecord(input: RecordInput): string {
 const RECORD_CSS = `
   .part{margin-top:30px}
   .seal p{margin:0 0 8px}
+  ul.plain{margin:0;padding-left:18px}
+  ul.plain li{margin:2px 0}
   .seal p:last-child{margin-bottom:0}
   .seal code{font:12px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere;color:var(--ink)}
   .h{font-size:18px;margin:0 0 12px}

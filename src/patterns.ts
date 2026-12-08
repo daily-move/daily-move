@@ -574,6 +574,8 @@ export function forecastsFor(pool: PoolHistory, learned: Learned, now: string, r
       // Nothing to say: the forecast would be the plain rate, or close to it.
       if (strict && Math.abs(probabilityPct - Math.round(baseRate * 100)) < SETTINGS.minEdgePct) continue;
       const check = current + question.horizon * grain.seconds;
+      // Since 8 Dec 2026, 02:00 UTC: a forecast about a period already running cannot be shown to have come first.
+      if (strict && check <= running) continue;
       const side = question.expect === "below" ? "is below half" : "is still at least half";
       const daily = grain.id === "day";
       const forecast: Forecast = {

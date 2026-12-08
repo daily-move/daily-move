@@ -21,7 +21,8 @@ It forecasts trading volume only. It never says buy or sell, and it does not tra
 - Patterns are learned from past candles of thousands of pools, including pools that died. A pattern is kept only if it beat the plain rate on a first half of the history, again on a second half, and again in the most recent week.
 - Errors are measured across pools, not across forecasts: many forecasts on one pool are not independent evidence.
 - The rate learned from history is pulled halfway back to the plain rate, then moved by the pattern's own live results. The agent stays silent when it has less than ten points to add to the plain rate.
-- One forecast per pool and speed. Only finished hours and days are judged.
+- One forecast per pool and speed. Only finished hours and days are judged, and since 8 Dec 2026, 02:00 UTC a forecast is only made about a period that has not begun. The record page counts the earlier forecasts that were written down after their period had started.
+- The agent states its own doubts on the record page (`src/doubt.ts`): the range the score falls in when the pools are drawn again at random, the score at each speed, and the score of only those forecasts whose fingerprint was on Solana before their outcome.
 - The score is not "how many came true". A 30% forecast is meant to fail most of the time. The score compares how close its percentages were to what happened with a plain guess (a Brier skill score). Three plain guesses are scored on the same forecasts: always 50%, the usual rate for any pool, and the rate at which these very forecasts came true (known only afterwards). The agent is held to the best of the three. A second independent review (7 Dec 2026) showed that comparing only with the usual rate flattered the agent, because it speaks only about pools that are already unusual; the headline fell from about 19% to about 6% when this was fixed.
 - The model gives a second opinion. On up to two of the newest forecasts each hour, for the pools it looked closer at, the model states its own percentage before the outcome is known (`src/second.ts`). It is stored beside the statistics, sealed with the forecast, and scored apart on the record page: the headline stays the statistics' own, and the page says whether the model is closer or further.
 - The whole record is public as files, next to the pages: `forecasts.json`, `chain.json`, `stamps.json`. The history of the `gh-pages` branch shows what the pages said, hour by hour.
@@ -74,7 +75,8 @@ The writing model is reached in one of two ways. With `ANTHROPIC_API_KEY` set, t
 ## Known limits
 
 - The record is young. A few hours of forecasts prove little; the score only means something after days of running.
-- The first forecasts (made before 19:00 UTC on 6 Dec 2026) were worse than a plain guess. An independent review found why, the rules were changed, and both sets stay on the record, scored separately.
+- The lead is small and may be luck: the record page shows the range, and it has included zero. So far only the hour-by-hour forecasts are ahead of a plain guess; the six-hour and daily ones are behind.
+- The first forecasts (made before 19:00 UTC on 6 Dec 2026) judged periods that were still running and stated the raw learned rate. An independent review found that, the rules were changed, and both sets stay on the record, scored separately.
 - An hour with no candle is read as no trading. For a pool the API stopped covering this would count as a fall.
 - A stamp proves the record has not changed since that stamp. It says nothing about forecasts made before the first stamp, and the hours between a run and its stamp are covered only by the seal.
 - Forecasts made before 13:00 UTC on 6 Dec 2026 have no saved run file, and the proof rows of the first 70 checked forecasts were added after the check.
