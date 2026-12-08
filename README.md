@@ -53,6 +53,8 @@ Two JSON files, rewritten after every run. No key, no sign-up, no server: they a
 
 `asOf` says when a file was written. If the agent stops, the files stop changing; check `asOf` before trusting them. They are forecasts about volume, not advice (see `TERMS.md`).
 
+There is also a feed of the forecasts it has just checked, hits and misses alike, for a feed reader or a bot: `https://daily-move.github.io/daily-move/api/v1/feed.xml`.
+
 ## Run it
 
 Needs Node 24 or newer.

@@ -4,6 +4,7 @@
 //
 //   api/v1/open.json   the forecasts still waiting to be checked
 //   api/v1/score.json  how the agent has done, against three plain guesses
+//   api/v1/feed.xml    the forecasts it has just checked, to follow in a feed reader (src/feed.ts)
 //
 // Everything in them is already on the pages. They carry no key and no
 // personal data, and they say plainly that they are not advice.
@@ -12,6 +13,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { dueAt, score, underCurrentRules } from "./ledger.ts";
 import { expectOf, type Forecast } from "./patterns.ts";
+import { feedXml } from "./feed.ts";
 
 export const API_VERSION = "v1";
 const SITE = "https://daily-move.github.io/daily-move/";
@@ -111,4 +113,5 @@ export function writeApi(siteFolder: string, ledger: Forecast[], now: Date): voi
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "open.json"), JSON.stringify(openApi(ledger, now), null, 2));
   writeFileSync(join(folder, "score.json"), JSON.stringify(scoreApi(ledger, now), null, 2));
+  writeFileSync(join(folder, "feed.xml"), feedXml(ledger, now));
 }

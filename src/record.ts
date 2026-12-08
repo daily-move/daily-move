@@ -156,7 +156,7 @@ export function renderRecord(input: RecordInput): string {
       <button class="chip" data-f="open" aria-pressed="false">Open <b class="num">${count(open.length)}</b></button>
     </div>
     ${cut ? `<p class="small">Showing the latest ${count(ROWS_SHOWN)} of each kind. The counts above are of all of them.</p>` : ""}
-    <p class="small">The whole record, to recompute the score yourself: <a href="${RECORD_AT}forecasts.json" rel="noopener">every forecast</a> · <a href="${RECORD_AT}chain.json" rel="noopener">the seals</a> · <a href="https://github.com/daily-move/daily-move/commits/gh-pages" rel="noopener">what these pages said, hour by hour</a>. For programs: <a href="${RECORD_AT}api/v1/open.json" rel="noopener">open forecasts</a> · <a href="${RECORD_AT}api/v1/score.json" rel="noopener">the score</a>.</p>
+    <p class="small">The whole record, to recompute the score yourself: <a href="${RECORD_AT}forecasts.json" rel="noopener">every forecast</a> · <a href="${RECORD_AT}chain.json" rel="noopener">the seals</a> · <a href="https://github.com/daily-move/daily-move/commits/gh-pages" rel="noopener">what these pages said, hour by hour</a>. For programs: <a href="${RECORD_AT}api/v1/open.json" rel="noopener">open forecasts</a> · <a href="${RECORD_AT}api/v1/score.json" rel="noopener">the score</a> · <a href="${RECORD_AT}api/v1/feed.xml" rel="noopener">a feed of checked forecasts</a>.</p>
     ${voided ? `<p class="small">${plural(voided, "forecast")} could not be checked because the pool had no data for the hour or day it was made in. ${voided === 1 ? "It counts" : "They count"} neither way.</p>` : ""}
     <ul class="res grid" id="rows">${shown.map(row).join("")}</ul>
     <p class="small" id="empty" hidden>Nothing of this kind yet.</p>
