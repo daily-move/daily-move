@@ -55733,7 +55733,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "70% likely that this pool's volume in the hour from 2026-12-10 09:00 UTC is below half of its volume in the hour from 2026-12-10 06:00 UTC.",
-    "status": "open",
+    "status": "hit",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -55747,7 +55747,25 @@
       "pct": 60,
       "reason": "The 06:00 hour is one of several high-volume hours (04:00 to 06:00), and the hour now running has already traded 11,962 in 7 minutes. Activity looks sustained rather than a lone spike, so a fall below half is somewhat less likely than the s",
       "at": "2026-12-10T07:07:13.699Z"
-    }
+    },
+    "resolvedAt": "2026-12-10T10:05:18.805Z",
+    "call": "c1",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/BUMh6YebpBvAh4by4oTGJUvzQ9CvH6dqPgrZvXFDMwC1/ohlcv/hour?limit=13",
+      "fetchedAt": "2026-12-10T10:05:19.240Z",
+      "rows": [
+        [
+          1796882400,
+          38405.99369491646
+        ],
+        [
+          1796893200,
+          6512.990850838039
+        ]
+      ]
+    },
+    "dayVolumeUsd": 38405.99369491646,
+    "checkVolumeUsd": 6512.990850838039
   },
   {
     "id": "2026-12-10 06:00 UTC:B4PHSkL6CeZbxVqm1aUPQuVpc5ERFcaZj7u9dhtphmVX:3h:r2",
@@ -55768,7 +55786,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "70% likely that this pool's volume in the hour from 2026-12-10 09:00 UTC is below half of its volume in the hour from 2026-12-10 06:00 UTC.",
-    "status": "open",
+    "status": "hit",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -55782,7 +55800,25 @@
       "pct": 76,
       "reason": "The 06:00 spike stands alone, since earlier hours were far lower, and the new hour has started quietly, so a drop below half is somewhat more likely than the statistics say.",
       "at": "2026-12-10T07:07:13.699Z"
-    }
+    },
+    "resolvedAt": "2026-12-10T10:05:18.805Z",
+    "call": "c2",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/B4PHSkL6CeZbxVqm1aUPQuVpc5ERFcaZj7u9dhtphmVX/ohlcv/hour?limit=13",
+      "fetchedAt": "2026-12-10T10:05:19.465Z",
+      "rows": [
+        [
+          1796882400,
+          70494.00480255105
+        ],
+        [
+          1796893200,
+          18433.29784090701
+        ]
+      ]
+    },
+    "dayVolumeUsd": 70494.00480255105,
+    "checkVolumeUsd": 18433.29784090701
   },
   {
     "id": "2026-12-10 07:00 UTC:58fzJMbX5PatnfJPqWWsqkVFPRKptkbb5r2vCw4Qq3z9:3h:r2",
@@ -55957,6 +55993,146 @@
       "pct": 72,
       "reason": "The hour now running is on pace below half of the pattern hour and earlier hours were far lower, which slightly outweighs the two-hour elevation.",
       "at": "2026-12-10T09:07:11.333Z"
+    }
+  },
+  {
+    "id": "2026-12-10 09:00 UTC:DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc:3h:r2",
+    "pool": {
+      "name": "FUNNY / SOL",
+      "address": "DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+      "link": "https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc"
+    },
+    "madeAt": "2026-12-10T10:06:40.349Z",
+    "day": "2026-12-10 09:00 UTC",
+    "checkDay": "2026-12-10 12:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 69,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "69% likely that this pool's volume in the hour from 2026-12-10 12:00 UTC is below half of its volume in the hour from 2026-12-10 09:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1796893200,
+    "checkStart": 1796904000,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 72,
+      "reason": "The 09:00 spike stands alone after many quiet hours well under the half-level threshold, so a fall back is slightly more likely than the base rate suggests, though the current hour has started fairly active.",
+      "at": "2026-12-10T10:07:19.600Z"
+    }
+  },
+  {
+    "id": "2026-12-10 09:00 UTC:ASrKL2w883y9oB4XWvhmFcEnQGXwV5WPjEvRe3D7SVBR:3h:r2",
+    "pool": {
+      "name": "にくまる / SOL",
+      "address": "ASrKL2w883y9oB4XWvhmFcEnQGXwV5WPjEvRe3D7SVBR",
+      "link": "https://www.geckoterminal.com/solana/pools/ASrKL2w883y9oB4XWvhmFcEnQGXwV5WPjEvRe3D7SVBR"
+    },
+    "madeAt": "2026-12-10T10:06:40.349Z",
+    "day": "2026-12-10 09:00 UTC",
+    "checkDay": "2026-12-10 12:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 69,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "69% likely that this pool's volume in the hour from 2026-12-10 12:00 UTC is below half of its volume in the hour from 2026-12-10 09:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1796893200,
+    "checkStart": 1796904000,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 73,
+      "reason": "The 09:00 hour is a lone spike far above the pool's usual tiny hourly volume, so a drop below half is slightly more likely than the base figure.",
+      "at": "2026-12-10T10:07:19.600Z"
+    }
+  },
+  {
+    "id": "2026-12-10 09:00 UTC:2DVbU5h8JCd37gaXAJUZ4t77HsjJW22LLduTZk7GSa43:3h:r2",
+    "pool": {
+      "name": "MANIFEST / SOL",
+      "address": "2DVbU5h8JCd37gaXAJUZ4t77HsjJW22LLduTZk7GSa43",
+      "link": "https://www.geckoterminal.com/solana/pools/2DVbU5h8JCd37gaXAJUZ4t77HsjJW22LLduTZk7GSa43"
+    },
+    "madeAt": "2026-12-10T10:06:40.349Z",
+    "day": "2026-12-10 09:00 UTC",
+    "checkDay": "2026-12-10 12:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 69,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "69% likely that this pool's volume in the hour from 2026-12-10 12:00 UTC is below half of its volume in the hour from 2026-12-10 09:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1796893200,
+    "checkStart": 1796904000,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 64,
+      "reason": "The pattern hour is the second elevated hour in a row, so the surge is less of a one-off spike and more likely to persist, which lowers the chance of a fall below half.",
+      "at": "2026-12-10T10:07:19.600Z"
+    }
+  },
+  {
+    "id": "2026-12-10 09:00 UTC:4RLTAZp37cxrx1Lj5fo1gZn6vWf9PoS8CWVMMBbJBubR:3h:r2",
+    "pool": {
+      "name": "NAUGHTY / SOL",
+      "address": "4RLTAZp37cxrx1Lj5fo1gZn6vWf9PoS8CWVMMBbJBubR",
+      "link": "https://www.geckoterminal.com/solana/pools/4RLTAZp37cxrx1Lj5fo1gZn6vWf9PoS8CWVMMBbJBubR"
+    },
+    "madeAt": "2026-12-10T10:06:40.349Z",
+    "day": "2026-12-10 09:00 UTC",
+    "checkDay": "2026-12-10 12:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 69,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "69% likely that this pool's volume in the hour from 2026-12-10 12:00 UTC is below half of its volume in the hour from 2026-12-10 09:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1796893200,
+    "checkStart": 1796904000,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 64,
+      "reason": "This pool has often had hours above the half-of-09:00 level recently, and the hour now running has started at a fairly active pace, so I'm a bit below the statistics.",
+      "at": "2026-12-10T10:07:19.600Z"
     }
   }
 ]
