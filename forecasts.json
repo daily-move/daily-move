@@ -67865,7 +67865,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "69% likely that this pool's volume in the hour from 2026-12-12 05:00 UTC is below half of its volume in the hour from 2026-12-12 02:00 UTC.",
-    "status": "open",
+    "status": "hit",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -67879,7 +67879,25 @@
       "pct": 85,
       "reason": "The 02:00 spike stands alone, far above every earlier hour (the next highest is about a quarter of it), and the running hour has started at a much lower pace, so a fall below half is more likely than the base rate suggests.",
       "at": "2026-12-12T03:07:05.905Z"
-    }
+    },
+    "resolvedAt": "2026-12-12T06:05:19.096Z",
+    "call": "c1",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/5PGhKctym6odbHGo2tKMST2AjmJsb2uZBQrKkn4ZuFT5/ohlcv/hour?limit=13",
+      "fetchedAt": "2026-12-12T06:05:19.453Z",
+      "rows": [
+        [
+          1797040800,
+          73941.21257530485
+        ],
+        [
+          1797051600,
+          4910.3204740086985
+        ]
+      ]
+    },
+    "dayVolumeUsd": 73941.21257530485,
+    "checkVolumeUsd": 4910.3204740086985
   },
   {
     "id": "2026-12-12 02:00 UTC:DChXQ4qFPpNPEDfZLNiwvPhrVuuFGfqEDLAAZbiZHUWf:3h:r2",
@@ -67900,7 +67918,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "69% likely that this pool's volume in the hour from 2026-12-12 05:00 UTC is below half of its volume in the hour from 2026-12-12 02:00 UTC.",
-    "status": "open",
+    "status": "hit",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -67914,7 +67932,25 @@
       "pct": 78,
       "reason": "The 02:00 spike stands alone after several quiet hours of much lower volume, and the current hour has started slowly, so falling below half is more likely than the statistics say.",
       "at": "2026-12-12T03:07:05.905Z"
-    }
+    },
+    "resolvedAt": "2026-12-12T06:05:19.096Z",
+    "call": "c2",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/DChXQ4qFPpNPEDfZLNiwvPhrVuuFGfqEDLAAZbiZHUWf/ohlcv/hour?limit=13",
+      "fetchedAt": "2026-12-12T06:05:19.659Z",
+      "rows": [
+        [
+          1797040800,
+          14081.51526322134
+        ],
+        [
+          1797051600,
+          1659.744308526508
+        ]
+      ]
+    },
+    "dayVolumeUsd": 14081.51526322134,
+    "checkVolumeUsd": 1659.744308526508
   },
   {
     "id": "2026-12-12 03:00 UTC:B4VFURUHHzyt8YzBGBV9jiarBvjh1EbMAbRNBnNqaxUD:3h:r2",
@@ -68124,6 +68160,41 @@
       "pct": 86,
       "reason": "The 04:00 hour is a lone spike against very quiet earlier hours, the earlier 23:00 spike faded fast, and the new hour has started quietly, so a drop below half is more likely than the statistics say.",
       "at": "2026-12-12T05:07:13.508Z"
+    }
+  },
+  {
+    "id": "2026-12-12 05:00 UTC:5KXE8RMF7iW9Ptn665AHfzsMFjYb4LV2Ta8eZEtsTwWC:3h:r2",
+    "pool": {
+      "name": "DOOD / USDC",
+      "address": "5KXE8RMF7iW9Ptn665AHfzsMFjYb4LV2Ta8eZEtsTwWC",
+      "link": "https://www.geckoterminal.com/solana/pools/5KXE8RMF7iW9Ptn665AHfzsMFjYb4LV2Ta8eZEtsTwWC"
+    },
+    "madeAt": "2026-12-12T06:06:45.308Z",
+    "day": "2026-12-12 05:00 UTC",
+    "checkDay": "2026-12-12 08:00 UTC",
+    "pattern": {
+      "id": "bigspike",
+      "label": "volume at least 10 times the average of its previous hours"
+    },
+    "probabilityPct": 84,
+    "cases": 317,
+    "hits": 262,
+    "basePct": 37,
+    "statement": "84% likely that this pool's volume in the hour from 2026-12-12 08:00 UTC is below half of its volume in the hour from 2026-12-12 05:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1797051600,
+    "checkStart": 1797062400,
+    "rules": 2,
+    "learnedPct": 82,
+    "second": {
+      "pct": 82,
+      "reason": "The 05:00 spike stands alone against hours of about a thousand dollars, which supports the statistics, but the running hour has started strongly, so I'm shading down slightly.",
+      "at": "2026-12-12T06:07:08.323Z"
     }
   }
 ]
