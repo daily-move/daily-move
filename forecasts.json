@@ -154173,7 +154173,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "89% likely that this pool's volume in the hour from 2026-12-24 23:00 UTC is below half of its volume in the hour from 2026-12-24 20:00 UTC.",
-    "status": "open",
+    "status": "hit",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -154188,7 +154188,25 @@
       "reason": "The pattern hour stands far above the hours around it, and the pool's earlier spike at 15:00 fell back to its usual level within the next hour.",
       "at": "2026-12-24T21:07:27.615Z"
     },
-    "statsPct": 71
+    "statsPct": 71,
+    "resolvedAt": "2026-12-25T00:05:20.364Z",
+    "call": "c1",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/9mh3zRJpb2W56ZZJPE58S9Z1akF2QuNMzxnLxw2gNArV/ohlcv/hour?limit=13",
+      "fetchedAt": "2026-12-25T00:05:20.983Z",
+      "rows": [
+        [
+          1798142400,
+          453840.43879000447
+        ],
+        [
+          1798153200,
+          84986.59247170114
+        ]
+      ]
+    },
+    "dayVolumeUsd": 453840.43879000447,
+    "checkVolumeUsd": 84986.59247170114
   },
   {
     "id": "2026-12-24 21:00 UTC:6by2FHgAahy5YFaLuEDQWB6UimcFdVys2eZaAU8JuAc1:3h:r2",
@@ -154475,6 +154493,78 @@
       "pct": 86,
       "reason": "The pattern hour stands far above most recent hours and the hour now running has begun quietly, so falling below half of it looks more likely than the pattern alone suggests.",
       "at": "2026-12-24T23:07:09.008Z"
+    },
+    "statsPct": 71
+  },
+  {
+    "id": "2026-12-24 23:00 UTC:4w2cysotX6czaUGmmWg13hDpY4QEMG2CzeKYEQyK9Ama:3h:r2",
+    "pool": {
+      "name": "TROLL / SOL",
+      "address": "4w2cysotX6czaUGmmWg13hDpY4QEMG2CzeKYEQyK9Ama",
+      "link": "https://www.geckoterminal.com/solana/pools/4w2cysotX6czaUGmmWg13hDpY4QEMG2CzeKYEQyK9Ama"
+    },
+    "madeAt": "2026-12-25T00:06:47.831Z",
+    "day": "2026-12-24 23:00 UTC",
+    "checkDay": "2026-12-25 02:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 73,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "73% likely that this pool's volume in the hour from 2026-12-25 02:00 UTC is below half of its volume in the hour from 2026-12-24 23:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1798153200,
+    "checkStart": 1798164000,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 73,
+      "reason": "Most of this pool's recent hours were below half the pattern hour's volume and earlier forecasts here often came true, though the strong start to the running hour limits the upward move.",
+      "at": "2026-12-25T00:07:15.952Z"
+    },
+    "statsPct": 71
+  },
+  {
+    "id": "2026-12-24 23:00 UTC:93tjgwff5Ac5ThyMi8C4WejVVQq4tuMeMuYW1LEYZ7bu:3h:r2",
+    "pool": {
+      "name": "CHILLGUY / SOL",
+      "address": "93tjgwff5Ac5ThyMi8C4WejVVQq4tuMeMuYW1LEYZ7bu",
+      "link": "https://www.geckoterminal.com/solana/pools/93tjgwff5Ac5ThyMi8C4WejVVQq4tuMeMuYW1LEYZ7bu"
+    },
+    "madeAt": "2026-12-25T00:06:47.831Z",
+    "day": "2026-12-24 23:00 UTC",
+    "checkDay": "2026-12-25 02:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 80,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "80% likely that this pool's volume in the hour from 2026-12-25 02:00 UTC is below half of its volume in the hour from 2026-12-24 23:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1798153200,
+    "checkStart": 1798164000,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 80,
+      "reason": "Most earlier hours were far below half of the pattern hour's volume, so the recent surge would need to hold at an unusual level for the forecast to fail, though the running hour has started fairly actively.",
+      "at": "2026-12-25T00:07:15.952Z"
     },
     "statsPct": 71
   }
