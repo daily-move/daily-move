@@ -208655,7 +208655,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "72% likely that this pool's volume in the hour from 2027-01-01 07:00 UTC is below half of its volume in the hour from 2027-01-01 04:00 UTC.",
-    "status": "open",
+    "status": "miss",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -208670,7 +208670,25 @@
       "reason": "Nothing moved me materially: two heavy hours in a row and a brisk start to the running hour roughly offset this pool's record of earlier forecasts coming true.",
       "at": "2027-01-01T05:07:33.476Z"
     },
-    "statsPct": 72
+    "statsPct": 72,
+    "resolvedAt": "2027-01-01T08:05:19.252Z",
+    "call": "c1",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/F42tZnKPavq1VUcrL6ymhc6YqVpt84fWwgzbNTv2wb3W/ohlcv/hour?limit=13",
+      "fetchedAt": "2027-01-01T08:05:21.026Z",
+      "rows": [
+        [
+          1798776000,
+          95651.73715022649
+        ],
+        [
+          1798786800,
+          55419.57042316029
+        ]
+      ]
+    },
+    "dayVolumeUsd": 95651.73715022649,
+    "checkVolumeUsd": 55419.57042316029
   },
   {
     "id": "2027-01-01 04:00 UTC:7FZSueLX1r2T6vx8jzHyGfG4QH27JfYhrU7LehjVEbHS:3h:r2",
@@ -208691,7 +208709,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "77% likely that this pool's volume in the hour from 2027-01-01 07:00 UTC is below half of its volume in the hour from 2027-01-01 04:00 UTC.",
-    "status": "open",
+    "status": "hit",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -208706,7 +208724,25 @@
       "reason": "The 04:00 hour stands well above the several hours before it, most of which traded under half its volume, though the early pace of the running hour limits the adjustment.",
       "at": "2027-01-01T05:07:33.476Z"
     },
-    "statsPct": 72
+    "statsPct": 72,
+    "resolvedAt": "2027-01-01T08:05:19.252Z",
+    "call": "c2",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/7FZSueLX1r2T6vx8jzHyGfG4QH27JfYhrU7LehjVEbHS/ohlcv/hour?limit=13",
+      "fetchedAt": "2027-01-01T08:05:21.670Z",
+      "rows": [
+        [
+          1798776000,
+          2346.9702585382015
+        ],
+        [
+          1798786800,
+          292.9309383467159
+        ]
+      ]
+    },
+    "dayVolumeUsd": 2346.9702585382015,
+    "checkVolumeUsd": 292.9309383467159
   },
   {
     "id": "2027-01-01 04:00 UTC:Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg:3h:r2",
@@ -208727,7 +208763,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "69% likely that this pool's volume in the hour from 2027-01-01 07:00 UTC is below half of its volume in the hour from 2027-01-01 04:00 UTC.",
-    "status": "open",
+    "status": "hit",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -208742,7 +208778,25 @@
       "reason": "The hour now running has started briskly and earlier forecasts on this pool came true only 6 times in 12, though most recent hours sat well below half of the spike hour.",
       "at": "2027-01-01T05:07:33.476Z"
     },
-    "statsPct": 72
+    "statsPct": 72,
+    "resolvedAt": "2027-01-01T08:05:19.252Z",
+    "call": "c3",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg/ohlcv/hour?limit=13",
+      "fetchedAt": "2027-01-01T08:05:22.175Z",
+      "rows": [
+        [
+          1798776000,
+          97762.29383619475
+        ],
+        [
+          1798786800,
+          44146.48337821786
+        ]
+      ]
+    },
+    "dayVolumeUsd": 97762.29383619475,
+    "checkVolumeUsd": 44146.48337821786
   },
   {
     "id": "2027-01-01 04:00 UTC:2ZJpQEnyTugE237Cs9X5FHPrXhPauC6DBx5jLV5FqyV7:3h:r2",
@@ -208763,7 +208817,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "82% likely that this pool's volume in the hour from 2027-01-01 07:00 UTC is below half of its volume in the hour from 2027-01-01 04:00 UTC.",
-    "status": "open",
+    "status": "miss",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -208778,7 +208832,25 @@
       "reason": "The 04:00 volume stands well above the pool's other recent hours, most of which were under half of it, and all earlier forecasts of this kind on this pool came true.",
       "at": "2027-01-01T05:07:33.476Z"
     },
-    "statsPct": 72
+    "statsPct": 72,
+    "resolvedAt": "2027-01-01T08:05:19.252Z",
+    "call": "c4",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/2ZJpQEnyTugE237Cs9X5FHPrXhPauC6DBx5jLV5FqyV7/ohlcv/hour?limit=13",
+      "fetchedAt": "2027-01-01T08:05:22.772Z",
+      "rows": [
+        [
+          1798776000,
+          12130.596397702091
+        ],
+        [
+          1798786800,
+          8393.280813099878
+        ]
+      ]
+    },
+    "dayVolumeUsd": 12130.596397702091,
+    "checkVolumeUsd": 8393.280813099878
   },
   {
     "id": "2027-01-01 04:00 UTC:FKfRK3WdaGXokysR1fPGgCDEeGkV1b1YYnX9ykVpG3JG:3h:r2",
@@ -208799,7 +208871,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "84% likely that this pool's volume in the hour from 2027-01-01 07:00 UTC is below half of its volume in the hour from 2027-01-01 04:00 UTC.",
-    "status": "open",
+    "status": "hit",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -208814,7 +208886,25 @@
       "reason": "The 04:00 hour stands alone far above the earlier hours, which were mostly well under half of it, and the hour now running has started modestly.",
       "at": "2027-01-01T05:07:33.476Z"
     },
-    "statsPct": 72
+    "statsPct": 72,
+    "resolvedAt": "2027-01-01T08:05:19.252Z",
+    "call": "c5",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/FKfRK3WdaGXokysR1fPGgCDEeGkV1b1YYnX9ykVpG3JG/ohlcv/hour?limit=13",
+      "fetchedAt": "2027-01-01T08:05:23.280Z",
+      "rows": [
+        [
+          1798776000,
+          6883.878631864536
+        ],
+        [
+          1798786800,
+          1907.6822604279123
+        ]
+      ]
+    },
+    "dayVolumeUsd": 6883.878631864536,
+    "checkVolumeUsd": 1907.6822604279123
   },
   {
     "id": "2027-01-01 05:00 UTC:5ByL7MZoLABYnwMPZKPKjf4MGkZ7FeBzrAnos19Pre2z:3h:r2",
@@ -209281,6 +209371,150 @@
       "pct": 79,
       "reason": "The pattern hour stands alone above several much quieter hours, and most of the pool's listed earlier hours were below half of its volume.",
       "at": "2027-01-01T07:07:19.040Z"
+    },
+    "statsPct": 72
+  },
+  {
+    "id": "2027-01-01 07:00 UTC:BFbCEFmwkbJEwqM5aYCEpZFwX9kdtJ4zaGfsZ3jr9DnH:3h:r2",
+    "pool": {
+      "name": "MM / SOL",
+      "address": "BFbCEFmwkbJEwqM5aYCEpZFwX9kdtJ4zaGfsZ3jr9DnH",
+      "link": "https://www.geckoterminal.com/solana/pools/BFbCEFmwkbJEwqM5aYCEpZFwX9kdtJ4zaGfsZ3jr9DnH"
+    },
+    "madeAt": "2027-01-01T08:07:53.420Z",
+    "day": "2027-01-01 07:00 UTC",
+    "checkDay": "2027-01-01 10:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 78,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "78% likely that this pool's volume in the hour from 2027-01-01 10:00 UTC is below half of its volume in the hour from 2027-01-01 07:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1798786800,
+    "checkStart": 1798797600,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 78,
+      "reason": "The pattern hour stands well above the several hours before it, which were all under half of its volume, and the hour now running has started slowly, though only a few minutes of it have passed.",
+      "at": "2027-01-01T08:08:16.126Z"
+    },
+    "statsPct": 72
+  },
+  {
+    "id": "2027-01-01 07:00 UTC:Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw:3h:r2",
+    "pool": {
+      "name": "Fartcoin / SOL",
+      "address": "Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
+      "link": "https://www.geckoterminal.com/solana/pools/Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw"
+    },
+    "madeAt": "2027-01-01T08:07:53.420Z",
+    "day": "2027-01-01 07:00 UTC",
+    "checkDay": "2027-01-01 10:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 64,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "64% likely that this pool's volume in the hour from 2027-01-01 10:00 UTC is below half of its volume in the hour from 2027-01-01 07:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1798786800,
+    "checkStart": 1798797600,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 64,
+      "reason": "The hour now running has already traded heavily in its first minutes, suggesting the surge may persist, though the spike stands alone among earlier hours and past forecasts on this pool mostly came true.",
+      "at": "2027-01-01T08:08:16.126Z"
+    },
+    "statsPct": 72
+  },
+  {
+    "id": "2027-01-01 07:00 UTC:12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2:3h:r2",
+    "pool": {
+      "name": "BEAT / SOL",
+      "address": "12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2",
+      "link": "https://www.geckoterminal.com/solana/pools/12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2"
+    },
+    "madeAt": "2027-01-01T08:07:53.420Z",
+    "day": "2027-01-01 07:00 UTC",
+    "checkDay": "2027-01-01 10:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 79,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "79% likely that this pool's volume in the hour from 2027-01-01 10:00 UTC is below half of its volume in the hour from 2027-01-01 07:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1798786800,
+    "checkStart": 1798797600,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 79,
+      "reason": "Most of the hours just before the pattern hour were already below half its volume, and the running hour has begun quietly, though this pool's small record of earlier forecasts tempers the increase.",
+      "at": "2027-01-01T08:08:16.126Z"
+    },
+    "statsPct": 72
+  },
+  {
+    "id": "2027-01-01 07:00 UTC:6wXTJaLNN3GCUJajJ9Vj2te51zsNgPVXV37EbFGRAjLz:3h:r2",
+    "pool": {
+      "name": "Malfoid / SOL",
+      "address": "6wXTJaLNN3GCUJajJ9Vj2te51zsNgPVXV37EbFGRAjLz",
+      "link": "https://www.geckoterminal.com/solana/pools/6wXTJaLNN3GCUJajJ9Vj2te51zsNgPVXV37EbFGRAjLz"
+    },
+    "madeAt": "2027-01-01T08:07:53.420Z",
+    "day": "2027-01-01 07:00 UTC",
+    "checkDay": "2027-01-01 10:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 80,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "80% likely that this pool's volume in the hour from 2027-01-01 10:00 UTC is below half of its volume in the hour from 2027-01-01 07:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1798786800,
+    "checkStart": 1798797600,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 80,
+      "reason": "The pattern hour stands well above the several hours before it, which mostly traded below half its volume, and the hour now running has begun quietly.",
+      "at": "2027-01-01T08:08:16.126Z"
     },
     "statsPct": 72
   }
