@@ -215777,7 +215777,7 @@
     "hits": 262,
     "basePct": 37,
     "statement": "93% likely that this pool's volume in the hour from 2027-01-02 04:00 UTC is below half of its volume in the hour from 2027-01-02 01:00 UTC.",
-    "status": "open",
+    "status": "hit",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -215792,7 +215792,25 @@
       "reason": "The pattern hour stands alone far above every other listed hour, none of which comes near half its volume, and the running hour has begun much lower.",
       "at": "2027-01-02T02:07:32.082Z"
     },
-    "statsPct": 86
+    "statsPct": 86,
+    "resolvedAt": "2027-01-02T05:05:18.540Z",
+    "call": "c1",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/BUMh6YebpBvAh4by4oTGJUvzQ9CvH6dqPgrZvXFDMwC1/ohlcv/hour?limit=13",
+      "fetchedAt": "2027-01-02T05:05:19.229Z",
+      "rows": [
+        [
+          1798851600,
+          317062.88929708756
+        ],
+        [
+          1798862400,
+          19335.065815552513
+        ]
+      ]
+    },
+    "dayVolumeUsd": 317062.88929708756,
+    "checkVolumeUsd": 19335.065815552513
   },
   {
     "id": "2027-01-02 01:00 UTC:5wNu5QhdpRGrL37ffcd6TMMqZugQgxwafgz477rShtHy:3h:r2",
@@ -215813,7 +215831,7 @@
     "hits": 960,
     "basePct": 37,
     "statement": "86% likely that this pool's volume in the hour from 2027-01-02 04:00 UTC is below half of its volume in the hour from 2027-01-02 01:00 UTC.",
-    "status": "open",
+    "status": "hit",
     "question": "1h-fade3",
     "expect": "below",
     "baseLabel": "any pool in any hour",
@@ -215828,7 +215846,25 @@
       "reason": "The 01:00 hour's 71127 stands alone, far above every earlier hour listed, so half of it is still higher than any of those hours, and the hour now running has started much more slowly.",
       "at": "2027-01-02T02:07:32.082Z"
     },
-    "statsPct": 71
+    "statsPct": 71,
+    "resolvedAt": "2027-01-02T05:05:18.540Z",
+    "call": "c2",
+    "proof": {
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/5wNu5QhdpRGrL37ffcd6TMMqZugQgxwafgz477rShtHy/ohlcv/hour?limit=13",
+      "fetchedAt": "2027-01-02T05:05:19.828Z",
+      "rows": [
+        [
+          1798851600,
+          71127.42556780788
+        ],
+        [
+          1798862400,
+          4782.130269622928
+        ]
+      ]
+    },
+    "dayVolumeUsd": 71127.42556780788,
+    "checkVolumeUsd": 4782.130269622928
   },
   {
     "id": "2027-01-02 02:00 UTC:3EEzxPgc5z3Ezx1YmqmxYEko96hohke8DXpNQAq9qnTC:3h:r2",
@@ -216009,5 +216045,41 @@
       "at": "2027-01-02T04:08:15.108Z"
     },
     "statsPct": 86
+  },
+  {
+    "id": "2027-01-02 04:00 UTC:8XaK2NrSqHPvKPEAGb8emmzZn9iRQ2QPcxDcqT8picfW:3h:r2",
+    "pool": {
+      "name": "LAURA / WBTC",
+      "address": "8XaK2NrSqHPvKPEAGb8emmzZn9iRQ2QPcxDcqT8picfW",
+      "link": "https://www.geckoterminal.com/solana/pools/8XaK2NrSqHPvKPEAGb8emmzZn9iRQ2QPcxDcqT8picfW"
+    },
+    "madeAt": "2027-01-02T05:07:11.596Z",
+    "day": "2027-01-02 04:00 UTC",
+    "checkDay": "2027-01-02 07:00 UTC",
+    "pattern": {
+      "id": "spike",
+      "label": "volume at least 3 times the average of its previous hours"
+    },
+    "probabilityPct": 79,
+    "cases": 1348,
+    "hits": 960,
+    "basePct": 37,
+    "statement": "79% likely that this pool's volume in the hour from 2027-01-02 07:00 UTC is below half of its volume in the hour from 2027-01-02 04:00 UTC.",
+    "status": "open",
+    "question": "1h-fade3",
+    "expect": "below",
+    "baseLabel": "any pool in any hour",
+    "grain": "1h",
+    "horizonLabel": "3 hours",
+    "start": 1798862400,
+    "checkStart": 1798873200,
+    "rules": 2,
+    "learnedPct": 71,
+    "second": {
+      "pct": 79,
+      "reason": "The two busy hours stand far above the pool's earlier hourly volumes and the hour now running has started at a slower pace, though earlier forecasts on this pool came true somewhat less often than stated.",
+      "at": "2027-01-02T05:07:39.829Z"
+    },
+    "statsPct": 71
   }
 ]
